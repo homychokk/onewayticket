@@ -29,6 +29,10 @@ header {position:relative; z-index:3; border-bottom:1px solid #262626}
 .bar {height:5.25rem; justify-content:space-between}
 .logo {font-weight:800; font-size:1.44rem; letter-spacing:-.042em; gap:.48em}
 .logo svg {width:1.52em; height:1.23em; color:var(--orange)}
+.code-link {display:inline-flex; align-items:center; gap:.35em; min-height:44px; margin-inline:clamp(1rem,2vw,2rem) auto; color:#dedede; font-size:.94rem; font-weight:650; white-space:nowrap}
+.code-link::before {content:""; height:1.25em; border-left:1px solid #444; margin-right:clamp(.65rem,1.6vw,1.65rem)}
+.code-link svg {width:1em; height:1em; color:var(--orange); stroke-width:2}
+.code-link:is(:hover,:focus-visible) {color:var(--orange)}
 nav {gap:clamp(1.6rem,3vw,3rem); color:#c1c1c1; font-weight:600; font-size:.94rem}
 nav a,.up {padding-block:.65rem}
 .up svg {width:1.1em}
@@ -146,12 +150,15 @@ footer .logo {font-size:1.15rem}
   .browsers button {padding-inline:.65rem}
   .bar {height:4.65rem}
   .bar .logo {font-size:1.22rem}
+  .code-link {font-size:.87rem}
   nav {gap:1.45rem; font-size:.87rem}
 }
 @media(max-width:760px) {
   .wrap {width:89%}
   .bar {height:4.25rem}
   .bar .logo {font-size:1.24rem}
+  .code-link {margin-inline:auto .85rem; font-size:.86rem}
+  .code-link::before {display:none}
   .menu {display:grid; width:2.75rem; height:2.75rem; place-items:center; margin-right:-.45rem; order:2}
   .menu svg {width:24px; height:24px}
   nav {display:none}
@@ -191,6 +198,7 @@ footer .logo {font-size:1.15rem}
   footer small {order:3; width:100%}
 }
 @media(max-width:374px) {
+  .code-label {display:none}
   .actions {flex-wrap:wrap; gap:.4rem}
   .actions a {width:100%; font-size:.94rem; min-height:3.1em}
   .how {min-height:2.7em}
@@ -213,6 +221,7 @@ body {container-type:inline-size}
   .bar nav {flex-wrap:wrap; column-gap:min(1.45rem,4vw)}
   .bar nav a {font-size:min(.94rem,3.8vw)}
   .bar .menu {width:min(2.75rem,13vw); height:min(2.75rem,13vw)}
+  .code-link {font-size:min(.86rem,3.8vw); margin-right:min(.85rem,3vw)}
   .stage,.split {grid-template-columns:minmax(0,1fr)}
   .split {gap:2rem}
   .edition,.support,.actions {flex-wrap:wrap}
