@@ -1,0 +1,136 @@
+const palettes={
+ mono:{name:'Моно',bg:'#000000',ink:'#ffffff'},
+ slate:{name:'Графит',bg:'#191e26',ink:'#a7d6ff'},
+ iris:{name:'Ирис',bg:'#150f21',ink:'#c8abff'},
+ matrix:{name:'Матрица',bg:'#04110c',ink:'#78ffad'}
+};
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const backgrounds={weave:'Переплетения',terrain:'Рельеф',stars:'Звёзды'};
+const defaults={background:'weave',weave:true,view:'cover',theme:'mono',figure:'knot',speed:1,motion:!reducedMotion.matches,logo:true,favicon:true,numbers:true,tracking:true};
+const prefs={...defaults};
+const prefKeys=Object.fromEntries(Object.keys(defaults).map(name=>[name,'owt'+name[0].toUpperCase()+name.slice(1)]));
+function validate(name,value){
+ if(name==='background')return typeof value==='string'&&Object.hasOwn(backgrounds,value)?value:'weave';
+ if(name==='view')return value==='figure'?'figure':'cover';
+ if(name==='speed')return typeof value==='number'&&Number.isFinite(value)?Math.min(2,Math.max(.25,Math.round(value*4)/4)):1;
+ if(name==='theme'||name==='figure')return typeof value==='string'&&Object.hasOwn(name==='theme'?palettes:figures,value)?value:defaults[name];
+ return typeof value==='boolean'?value:defaults[name];
+}
+const settings=document.createElement('dialog');
+settings.id='prefs';settings.setAttribute('aria-labelledby','prefs-title');
+function switchRow(name,label){
+ return '<label class="pref-row"><span>'+label+'</span><input type="checkbox" role="switch" data-option="'+name+'"></label>';
+}
+settings.innerHTML='<header><h2 id="prefs-title">Настройки</h2><button id="close-prefs" aria-label="Закрыть" autofocus>'+icon('close')+'</button></header>'+
+ '<section><h3>Тема</h3><div class="themes" role="group" aria-label="Тема">'+
+ Object.entries(palettes).map(([id,p])=>'<button data-theme="'+id+'" style="--sample:'+p.bg+';--tint:'+p.ink+'">'+icon('terminal')+p.name+'</button>').join('')+'</div></section>'+
+ '<section><div class="motion-head"><h3>Главное меню</h3><div class="views" role="group" aria-label="Главное меню"><button data-view="figure">Фигура</button><button data-view="cover">Обложка</button></div></div></section>'+
+ '<p id="cover-hint" hidden>На обложке можно переключать треки и ставить музыку на паузу. Кнопка «Поделиться» копирует ссылку на трек.</p>'+
+ '<section><div class="motion-head"><h3>Анимация</h3>'+switchRow('motion','Движение')+'</div>'+
+ '<div id="figure-options" class="figures" role="group" aria-label="Фигура">'+
+ Object.entries(figures).map(([id,name])=>'<button data-figure="'+id+'"><canvas width="144" height="144" aria-hidden="true"></canvas>'+name+'</button>').join('')+'</div>'+
+ '<div class="backdrop-row"><h3>Фон</h3><div class="views" role="group" aria-label="Фон">'+
+ Object.entries({...backgrounds,plain:'Без узора'}).map(([id,label])=>'<button data-background="'+id+'">'+label+'</button>').join('')+'</div></div>'+
+ '<label class="speed">Скорость<input id="speed" type="range" min="0.25" max="2" step="0.25"><output for="speed"></output></label></section>'+
+ '<section class="switches">'+switchRow('logo','Живой логотип')+switchRow('favicon','Значок вкладки >_')+
+ switchRow('numbers','Номера в лайках')+switchRow('tracking','Сбор статистики')+'</section>'+
+ '<p role="status" id="pref-status" hidden></p><footer><button id="pref-defaults">Сбросить оформление</button><button id="pref-done">Готово</button></footer>';
+$('.shell').append(settings);
+const choices=all('[data-figure]',settings);
+function clearPalette(){
+ root.style.removeProperty('--owt-bg');
+ root.style.removeProperty('--owt-ink');
+ root.classList.remove('owt-plain-covers');
+}
+function applyPrefs(){
+ if(!enabled||!host.isConnected)return;
+ const palette=palettes[prefs.theme];
+ host.toggleAttribute('data-mono',prefs.theme==='mono');
+ root.style.setProperty('--owt-bg',palette.bg);
+ root.style.setProperty('--owt-ink',palette.ink);
+ root.classList.toggle('owt-plain-covers',!prefs.numbers);
+ brand.classList.toggle('still',!prefs.logo);
+ if(prefs.favicon)enableTabIcon();else restoreTabIcon();
+ for(const group of ['theme','figure','view']){
+  for(const item of all('[data-'+group+']',settings))item.setAttribute('aria-pressed',String(item.dataset[group]===prefs[group]));
+ }
+ for(const button of all('[data-background]',settings))button.setAttribute('aria-pressed',String(button.dataset.background===(prefs.weave?prefs.background:'plain')));
+ for(const input of all('[data-option]',settings))input.checked=prefs[input.dataset.option];
+ const showCover=prefs.view==='cover';
+ $('#figure-options').hidden=showCover;
+ $('#cover-hint').hidden=!showCover;
+ $('#knot').hidden=showCover;
+ cover.hidden=!showCover;
+ updateCover();syncDock();
+ $('#speed').value=prefs.speed;
+ $('#speed').disabled=!prefs.motion;
+ $('#prefs output').textContent=String(prefs.speed).replace('.',',')+'×';
+ $('#speed').setAttribute('aria-valuetext',$('#prefs output').textContent);
+ $('#privacy').textContent=prefs.tracking?'Только в этом браузере · 30 дней':'Сбор статистики выключен';
+ $('#empty').textContent=prefs.tracking?'Включи трек в SoundCloud. Здесь появятся время прослушивания и твои фавориты.':'Включи сбор статистики в настройках, чтобы видеть свои прослушивания.';
+ refreshKnot();
+}
+function updatePref(name,value){
+ if(name==='tracking'&&prefs.tracking!==value){flush();previous=null}
+ prefs[name]=validate(name,value);
+}
+function savePrefs(changes){
+ const payload={};
+ for(const [name,value] of Object.entries(changes)){
+  updatePref(name,value);payload[prefKeys[name]]=prefs[name];
+ }
+ applyPrefs();
+ $('#pref-status').hidden=true;
+ chrome.storage.local.set(payload).catch(()=>{
+  $('#pref-status').textContent='Не удалось сохранить настройки. Обнови вкладку и повтори.';
+  $('#pref-status').hidden=false;
+ });
+}
+function syncPrefs(changes){
+ let dirty=false;
+ for(const [name,key] of Object.entries(prefKeys)){
+  if(!changes[key])continue;
+  const next=validate(name,changes[key].newValue);
+  if(prefs[name]===next)continue;
+  updatePref(name,next);dirty=true;
+ }
+ if(dirty)applyPrefs();
+}
+reducedMotion.addEventListener('change',()=>{
+ defaults.motion=!reducedMotion.matches;
+ if(reducedMotion.matches)savePrefs({motion:false});
+});
+for(const group of ['theme','figure','view','background']){
+ const buttons=all('[data-'+group+']',settings);
+ for(const [i,choice] of buttons.entries()){
+  choice.onclick=()=>{
+   const value=choice.dataset[group];
+   if(group==='background')savePrefs(value==='plain'?{weave:false}:{weave:true,background:value});
+   else savePrefs({[group]:value});
+  };
+  choice.onkeydown=e=>{
+   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+   e.preventDefault();
+   const next=buttons[(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length];
+   next.focus();next.click();
+  };
+ }
+}
+for(const input of all('[data-option]',settings))input.onchange=()=>savePrefs({[input.dataset.option]:input.checked});
+$('#speed').oninput=e=>savePrefs({speed:e.target.valueAsNumber});
+$('#pref-defaults').onclick=()=>{
+ const {tracking,...appearance}=defaults;
+ savePrefs(appearance);
+};
+$('#settings').onclick=()=>{
+ closeProfile();closeSearch();$('#quick').hidden=true;
+ settings.showModal();settings.scrollTop=0;refreshKnot();
+};
+$('#close-prefs').onclick=$('#pref-done').onclick=()=>{settings.close();refreshKnot()};
+settings.onclose=()=>refreshKnot();
+settings.addEventListener('keydown',e=>e.stopPropagation());
+settings.onclick=e=>{
+ if(e.target!==settings)return;
+ const b=settings.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)settings.close();
+};

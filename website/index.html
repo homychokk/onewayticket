@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>onewayticket — темы, плеер и статистика для SoundCloud</title>
+  <meta name="description" content="Скачай onewayticket для SoundCloud. Посмотри пять анимированных фигур, темы, плеер и статистику прослушиваний. Инструкции для Chrome, Brave и Edge на компьютере.">
+  <link rel="icon" href="icon.png">
+  <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="figures.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body id="top">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="brand" viewBox="0 0 36 28"><path d="M2 4l10 10L2 24M17 23v-7m5.5 7V5m5.5 18V10m5.5 13v-9" stroke-width="2.9"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+</svg>
+<a href="#main" class="skip">К содержанию</a>
+<header><div class="wrap bar">
+  <a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg>onewayticket</a>
+  <button class="menu" aria-controls="links" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+  <nav id="links" aria-label="Разделы сайта">
+    <a href="#demo">Возможности</a><a href="#updates">Что нового</a><a href="#install">Установка</a><a href="#faq">Вопросы</a>
+  </nav>
+</div></header>
+<main id="main">
+  <section class="hero" aria-labelledby="headline">
+    <svg id="weave" preserveAspectRatio="none" viewBox="0 0 1440 700" aria-hidden="true"></svg>
+    <div class="wrap stage">
+      <div class="intro">
+        <div class="edition"><img src="icons/soundcloud.svg" width="38" height="38" alt="">Расширение для браузера <span>v4.9.8</span></div>
+        <h1 id="headline">SoundCloud<br>в твоём стиле<span class="cursor" aria-hidden="true"></span></h1>
+        <p>Меняй темы и живые фоны, управляй музыкой с обложки и смотри, что слушаешь чаще всего.</p>
+        <div class="actions">
+          <a class="download" href="onewayticket-4.9.8.zip" download><svg aria-hidden="true"><use href="#down"/></svg>Скачать расширение</a>
+          <a class="how" href="#install">Как установить <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <ul class="support" aria-label="Поддерживаемые браузеры на компьютере">
+          <li><img width="18" height="18" src="icons/googlechrome.svg" alt="">Chrome</li>
+          <li><img width="18" height="18" src="icons/brave.svg" alt="">Brave</li>
+          <li><img width="18" height="18" src="icons/microsoftedge.svg" alt="">Edge</li>
+        </ul>
+      </div>
+      <div class="player" role="group" aria-label="Пример анимаций главного меню">
+        <div class="scene">
+          <canvas width="980" height="980" tabindex="0" role="group"
+            aria-label="Вращай фигуру мышью или стрелками. Пробел или Enter — пауза или продолжение. Home — исходный ракурс."
+            title="Потяни, чтобы повернуть"></canvas>
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="controls">
+          <button id="prev" class="round" aria-label="Предыдущая фигура"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <div class="track" aria-live="polite" aria-atomic="true"><span class="count"><b>01</b> / 05</span><strong id="name">Узел</strong></div>
+          <button id="next" class="round" aria-label="Следующая фигура"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button id="motion" class="round" aria-label="Остановить анимацию"><svg aria-hidden="true"><path/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section" id="demo">
+    <div class="summary">
+      <h2>Возможности</h2>
+      <div class="tabs" role="group" aria-label="Экраны расширения">
+        <button data-id="home" aria-pressed="true">Главное меню</button>
+        <button data-id="cover">Обложка</button>
+        <button data-id="prefs">Темы</button>
+        <button data-id="liked">Мои любимые</button>
+        <button data-id="stats">Статистика</button>
+      </div>
+    </div>
+    <figure>
+      <div class="demo-stage"><img id="screen" src="screens/home.png" alt="Главное меню с поиском и фигурой «Узел»" width="1360" height="820"><canvas id="preview" width="1360" height="820" aria-hidden="true" hidden></canvas></div>
+      <figcaption><span id="caption" aria-live="polite">Ищи треки и исполнителей, открывай плейлисты и историю прямо с главной.</span><button id="demo-motion" hidden>Пауза</button></figcaption>
+    </figure>
+  </section>
+  <section class="wrap section split" id="updates" aria-labelledby="updates-title">
+    <div>
+      <h2 id="updates-title">Что нового</h2>
+      <p class="release-meta"><strong>Версия 4.9.8</strong> · Размер 37&nbsp;КБ</p>
+      <a class="star-link" href="https://github.com/homychokk/onewayticket" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>
+        Поставить звезду на GitHub
+        <svg aria-hidden="true"><use href="#out"/></svg>
+      </a>
+    </div>
+    <ul class="changes">
+      <li>Исправили ползунок громкости. Всплывающее меню SoundCloud больше не появляется.</li>
+      <li>Плеер теперь выглядит одинаково во всех разделах.</li>
+      <li>В избранном следующий трек теперь выбирается из списка лайков.</li>
+      <li>Музыка больше не останавливается во время поиска.</li>
+      <li>Поиск из избранного открывается в новой вкладке. Очередь и позиция воспроизведения сохраняются.</li>
+      <li>Улучшили расположение кнопок и отображение обложек.</li>
+      <li>Исправили мелкие визуальные ошибки.</li>
+    </ul>
+  </section>
+  <section class="wrap section split" id="install">
+    <div>
+      <h2>Установка</h2>
+      <p>Выбери браузер на компьютере.</p>
+      <div class="tabs browsers" role="group" aria-label="Твой браузер">
+        <button data-url="chrome" aria-pressed="true"><img src="icons/googlechrome.svg" alt="">Chrome</button>
+        <button data-url="brave"><img src="icons/brave.svg" alt="">Brave</button>
+        <button data-url="edge"><img src="icons/microsoftedge.svg" alt="">Edge</button>
+      </div>
+    </div>
+    <ol>
+      <li><h3>Распакуй расширение</h3><p><a download href="onewayticket-4.9.8.zip">Скачай ZIP с версией 4.9.8</a> и распакуй в отдельную папку. Оставь её на компьютере после установки.</p></li>
+      <li><h3>Открой страницу расширений</h3><p>Скопируй адрес, вставь в адресную строку и нажми Enter.</p>
+        <div class="copy"><button id="address" title="Скопировать адрес"><span>chrome://extensions/</span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H3V3h12v2"/></svg></button><small id="status" role="status"></small></div>
+      </li>
+      <li><h3>Загрузи папку</h3><p>Включи «Режим разработчика». Нажми «Загрузить распакованное расширение» и выбери папку с файлом manifest.json.</p></li>
+      <li><h3>Открой <a href="https://soundcloud.com/" target="_blank" rel="noopener">SoundCloud <svg aria-hidden="true"><use href="#out"/></svg></a></h3><p>Если вкладка уже открыта, обнови её. Нажми на шестерёнку в правом верхнем углу и выбери тему.</p></li>
+    </ol>
+  </section>
+  <section class="wrap section split" id="faq">
+    <h2>Вопросы</h2>
+    <div>
+      <details><summary>Как обновиться и сохранить настройки?</summary><p>Распакуй новый ZIP в ту же папку с заменой файлов. На странице расширений нажми кнопку перезагрузки у onewayticket и обнови вкладки SoundCloud. Сохрани установленное расширение, чтобы не потерять локальные данные.</p></details>
+      <details><summary>Какие разрешения нужны?</summary><p>Расширение работает на soundcloud.com и использует хранилище браузера для настроек и статистики. Оно не запрашивает доступ к звуку вкладки.</p></details>
+      <details><summary>Как вернуть обычный SoundCloud?</summary><p>Нажми значок питания в верхнем меню. Чтобы полностью отключить onewayticket, используй переключатель на странице расширений браузера.</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg>onewayticket</a><small>Независимое расширение для SoundCloud</small><a class="up" href="#top">Наверх <svg aria-hidden="true"><use href="#arrow"/></svg></a></div></footer>
+</body>
+</html>

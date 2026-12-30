@@ -1,0 +1,72 @@
+@media(min-width:850px){
+ html.priboy:has(#priboy-shell) .playControls__inner{
+  width:min(1152px,96%)!important;margin:auto!important;box-shadow:none!important;border:1px solid #ffffff25!important;border-bottom:0!important;border-radius:15px 15px 0 0!important;box-sizing:border-box!important
+ }
+ html.priboy:has(#priboy-shell) :is(.playControls__inner,.playControls__wrapper,.playControls__elements){background-color:#161718!important;border-radius:15px 15px 0 0!important}
+ html.priboy:has(#priboy-shell) .playControls__elements{
+ display:grid!important;grid-template-columns:minmax(0,1fr) repeat(5,46px) minmax(0,1fr);grid-template-rows:44px 26px;gap:0!important;padding:8px 18px 6px!important;height:84px!important;font:14px "Segoe UI",sans-serif!important
+ }
+ html.priboy:has(#priboy-shell) .playControls__elements>*{grid-row:1;justify-self:center}
+ html.priboy:has(#priboy-shell) .playControls__elements .playControls__soundBadge{grid-area:1/1/3/2;justify-self:start;width:calc(58% + 66px)!important;min-width:0!important;max-width:none!important}
+ html.priboy:has(#priboy-shell) .playControls__elements .playControls__timeline{grid-area:2/1/3/8;width:39%!important;height:26px!important}
+ html.priboy:has(#priboy-shell) .playControls__elements .playControls__volume{grid-area:1/7/3/8;justify-self:end;margin-right:clamp(182px,20vw,228px)!important}
+ html.priboy:has(#priboy-shell) .playControls__shuffle{grid-column:2}
+ html.priboy:has(#priboy-shell) .playControls__prev{grid-column:3}
+ html.priboy:has(#priboy-shell) .playControls__play{grid-column:4}
+ html.priboy:has(#priboy-shell) .playControls__next{grid-column:5}
+ html.priboy:has(#priboy-shell) .playControls__repeat{grid-column:6}
+ html.priboy:has(#priboy-shell) .playControls__elements button{background-size:21px 21px!important}
+ html.priboy:has(#priboy-shell) .playControls__elements button.playControl{width:42px!important;height:42px!important;min-width:42px!important;filter:none;background-color:#b9eff9!important;box-shadow:0 0 13px #8eeeff60!important}
+ html.priboy:has(#priboy-shell) .playControls__elements .sc-button-follow{display:none!important}
+ html.priboy:has(#priboy-shell) .playbackTimeline{height:26px!important;line-height:26px!important;font-size:13px!important;gap:8px!important;display:flex!important;align-items:center!important}
+ html.priboy:has(#priboy-shell) .playbackTimeline__progressBar{background:#c2f2ff!important}
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__titleContextContainer{display:flex;flex-direction:column-reverse;gap:3px}
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__titleContextContainer a{font:14px/1.3 "Segoe UI",Arial,sans-serif!important}
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__avatar{width:48px!important;height:48px!important;flex-basis:48px!important;border-radius:8px!important;background-size:cover!important;overflow:hidden}
+}
+@media(min-width:850px){
+ html.priboy:has(#priboy-shell) .playbackTimeline__progressWrapper{position:relative}
+ html.priboy:has(#priboy-shell) .playbackTimeline__progressBar{position:relative}
+ html.priboy:has(#priboy-shell) .playbackTimeline__progressBar::after{content:"";position:absolute;top:50%;right:0;transform:translate(50%,-50%);width:11px;height:11px;background:#bce9fa;border-radius:50%;box-shadow:0 0 9px #8cd8ff;pointer-events:none}
+}
+html.priboy:has(#priboy-shell) .playControls__inner{z-index:1000!important}
+@media(min-width:850px){
+ html.priboy:has(#priboy-shell) .playControls__elements :is(button.skipControl,button.shuffleControl,button.repeatControl,.volume__button){height:38px!important;width:38px!important}
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__titleContextContainer .playbackSoundBadge__titleLink{font-weight:650!important}
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__titleContextContainer a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.priboy:has(#priboy-shell) .playbackTimeline :is(.playbackTimeline__timePassed,.playbackTimeline__duration){font:600 13px/26px Consolas,monospace!important}
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__avatar{
+  position:relative!important;isolation:isolate;overflow:hidden!important;padding:0!important;
+  background-position:center!important;background-repeat:no-repeat!important
+ }
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__avatar[style*="--owt-thumbnail"]::after{
+  content:""!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  background:var(--owt-thumbnail) center/cover no-repeat!important;pointer-events:none!important;z-index:5;border-radius:inherit
+ }
+ html.priboy:has(#priboy-shell) .playbackSoundBadge__avatar :is(a,div,span,img,picture){
+  display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  box-sizing:border-box!important;padding:0!important;margin:0!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;object-fit:cover!important
+ }
+}
+@media(min-width:850px){
+ html.priboy:has(#priboy-shell[data-mono]) :is(.playControls__inner,.playControls__wrapper,.playControls__elements){background-color:#171717!important}
+ html.priboy:has(#priboy-shell[data-mono]) .playControls__elements button.playControl{background-color:white!important;box-shadow:0 0 12px #fff3!important}
+ html.priboy:has(#priboy-shell[data-mono]) .playbackTimeline__progressBar{background:white!important}
+ html.priboy:has(#priboy-shell[data-mono]) .playbackTimeline__progressBar::after{background:white;box-shadow:0 0 8px #fff6}
+}
+
+@media(min-width:850px){
+ html.priboy .playControls__elements .playbackSoundBadge__actions{align-self:center!important;gap:8px!important;margin-left:10px!important}
+ html.priboy .playbackSoundBadge__actions :is(.sc-button-like,.playbackSoundBadge__like){align-self:center!important;margin:0!important;top:auto!important;background-position:center!important}
+ html.priboy .playControls__volume .owt-measure{height:120px!important;display:block!important;visibility:hidden!important;transition:none!important}
+ html.priboy .owt-measure .volume__sliderBackground{height:100px!important}
+}
+
+/* Keep the native track measurable for SoundCloud's mouse handlers. */
+@media(min-width:850px){
+ html.priboy:has(#priboy-shell[data-custom-volume]) .playControls__volume :is(.volume__sliderWrapper,.volume__slider,.volume__sliderBackground,.volume__sliderHandle,.volume__sliderProgress,input[type=range]){
+  opacity:0!important;
+  pointer-events:none!important;
+  transition:none!important;
+ }
+}

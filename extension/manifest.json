@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "onewayticket",
+  "version": "4.9.8",
+  "description": "Настраиваемые темы и анимации SoundCloud, живой логотип, «Мои любимые» и локальная статистика прослушиваний.",
+  "icons": {
+    "128": "icon.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://soundcloud.com/*"
+      ],
+      "js": [
+        "sfera.js"
+      ],
+      "css": [
+        "theme.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

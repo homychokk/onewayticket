@@ -1,0 +1,109 @@
+// The site owns the volume. Forward changes only to a native slider with
+// a readable value, and let its actual value drive our horizontal control.
+const extras=document.createElement('div');
+extras.id='dock-tools';
+extras.innerHTML='<input type="range" min="0" max="100" aria-label="Громкость" hidden>'+
+ '<button title="Очередь" aria-label="Очередь">'+icon('playlist')+'</button>'+
+ '<button title="Перейти к треку" aria-label="Перейти к треку">'+icon('music')+'</button>'+
+ '<button title="Увеличить обложку" aria-label="Увеличить обложку">'+icon('expand')+'</button>';
+shadow.append(extras);
+const [level,queueBtn,songBtn,zoomBtn]=extras.children;
+queueBtn.onclick=()=>nativeButton(queueSelector)?.click();
+songBtn.onclick=()=>songLink()?.click();
+const enlarged=document.createElement('dialog');
+enlarged.id='enlarged';enlarged.setAttribute('aria-label','Обложка трека');
+enlarged.innerHTML='<img alt=""><button aria-label="Закрыть">'+icon('close')+'</button>';
+shadow.append(enlarged);
+zoomBtn.onclick=()=>{
+ q('img',enlarged).src=artwork.src;
+ enlarged.showModal();refreshKnot();
+};
+enlarged.onclick=()=>enlarged.close();
+enlarged.onclose=()=>{q('img',enlarged).removeAttribute('src');refreshKnot()};
+function nativeVolume(){
+ const input=q('.playControls__volume input[type=range]');
+ if(input)return input;
+ const slider=q('.playControls__volume [role="slider"][aria-valuenow],.volume[role="slider"][aria-valuenow]');
+ const root=slider?.closest('.volume,.playControls__volume');
+ return root&&q('.volume__sliderWrapper,.volume__sliderBackground',root)?slider:null;
+}
+let dockAvatar=null,dockSource='';
+function clearDockArt(){
+ dockAvatar?.style.removeProperty('--owt-thumbnail');
+ dockAvatar=null;dockSource='';
+}
+function syncDockArt(){
+ const player=q('.playControls__inner')||q('.playControls');
+ const avatar=player&&q('.playbackSoundBadge__avatar',player);
+ if(avatar!==dockAvatar)clearDockArt();
+ if(!avatar)return;
+ const url=cover.hidden||$('.home').hidden?artSource(player):source;
+ if(!url){if(dockAvatar)clearDockArt();return}
+ if(dockSource===url&&avatar.style.getPropertyValue('--owt-thumbnail'))return;
+ dockAvatar=avatar;dockSource=url;
+ avatar.style.setProperty('--owt-thumbnail','url("'+CSS.escape(url)+'")');
+}
+let dragging=false, lastVolumeWrite=-Infinity;
+function bounds(slider){
+ const input=slider.matches('input');
+ const min=Number(input?slider.min:slider.getAttribute('aria-valuemin'))||0;
+ const value=Number(input?slider.value:slider.getAttribute('aria-valuenow'));
+ const max=Number(input?slider.max:slider.getAttribute('aria-valuemax'))||(input||value>1?100:1);
+ return {min,max,value};
+}
+function paintLevel(){
+ const percent=level.value+'%';
+ level.style.setProperty('--vol',percent);
+ level.title=percent;
+ level.setAttribute('aria-valuetext',percent);
+}
+function syncDock(){
+ if(innerWidth<850)return;
+ syncDockArt();
+ const slider=nativeVolume();
+ extras.hidden=!q('.playControls__elements');
+ level.hidden=!slider;
+ host.toggleAttribute('data-custom-volume',!!slider&&!extras.hidden);
+ if(slider&&!dragging&&performance.now()-lastVolumeWrite>180){
+  const {min,max,value}=bounds(slider);
+  level.value=slider.closest('.m-muted')?0:100*(value-min)/(max-min);
+  paintLevel();
+ }
+ queueBtn.disabled=!nativeButton(queueSelector);
+ songBtn.disabled=!songLink();
+ zoomBtn.disabled=$('.home').hidden||cover.hidden||artwork.hidden;
+}
+level.onpointerdown=e=>{
+ if(e.button===0){level.setPointerCapture(e.pointerId);dragging=true}
+};
+level.onlostpointercapture=level.onpointercancel=level.onblur=()=>{dragging=false};
+level.oninput=()=>{
+ const slider=nativeVolume();
+ if(!slider)return;
+ lastVolumeWrite=performance.now();
+ paintLevel();
+ const ratio=level.valueAsNumber/100;
+ const {min,max,value}=bounds(slider);
+ if(slider.matches('input')){
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(slider,min+(max-min)*ratio);
+  for(const name of ['input','change'])slider.dispatchEvent(new Event(name,{bubbles:true}));
+  return;
+ }
+ const root=slider.closest('.volume,.playControls__volume')||slider;
+ const wrapper=q('.volume__sliderWrapper',root);
+ const bar=q('.volume__sliderBackground',root)||wrapper;
+ if(!bar)return;
+ if(!bar.getBoundingClientRect().height)wrapper?.classList.add('owt-measure');
+ try{
+  const rect=bar.getBoundingClientRect();
+  if(!rect.height)return;
+  const send=(target,type,buttons)=>target.dispatchEvent(new MouseEvent(type,{
+   bubbles:true,cancelable:true,view:window,buttons,clientX:rect.left+rect.width/2,
+   clientY:rect.bottom-rect.height*ratio
+  }));
+  send(bar,'mousedown',1);
+  send(document,'mousemove',1);
+  send(document,'mouseup',0);
+  if(bounds(slider).value===value)send(bar,'click',0);
+ }finally{wrapper?.classList.remove('owt-measure')}
+};

@@ -1,0 +1,245 @@
+/* Limit the skin to pages where the menu has mounted. */
+html.priboy {
+  color-scheme: dark;
+  --primary-color:#ddd;
+  --surface:var(--owt-bg,#000);
+  --font-sans: Consolas, "Lucida Console", monospace;
+  background:var(--owt-bg,#000)!important;
+}
+.priboy body, .priboy :is(input,textarea,button,select) {font-family:var(--font-sans)!important}
+.priboy :is(body,#app,#content,.l-content,.l-container.l-content) {margin-top:0!important;padding-top:0!important}
+.priboy:not(.owt-header) :is(.header,#header,.l-header,header[role=banner]) {display:none!important}
+.priboy :is(body,#app,#content,.l-container,.l-content,.l-main,.l-fluid,.l-sidebar,.l-listen-wrapper,.sound__content,.systemPlaylist,.g-tabs,.g-tabs-item,.stream__list,.streamSidebar,.userInfo,.search__filters,.l-fixed-top){
+ background-color:var(--owt-bg,#000)!important;color:#fafafa!important;border-color:#292929!important
+}
+.priboy :is(#content,main,.l-content):has(> #priboy-shell[data-home]) > :not(#priboy-shell,.playControls,.modal,.modalManager,.announcements) {display:none!important}
+#priboy-shell {display:block!important;float:none!important;grid-column:1/-1;width:100%!important;clear:both;position:relative}
+.priboy :is(#content,.playControls__inner) :is(h1,h2,h3,h4,.sc-link-dark,.sc-link-primary,.sc-type-light,.sc-text-body,.g-tabs-link,.sc-text-h2,.sc-text-h3,.soundTitle__title,.mixedSelectionModule__title,.playbackSoundBadge__titleLink,.sc-text-primary,.trackItem__trackTitle){
+ color:#f5f5f5!important;font-family:var(--font-sans)!important
+}
+.priboy :is(#content,.playControls__inner) :is(.sc-link-light,.sc-text-light,.sc-text-secondary,.sc-type-small,.sc-ministats,.soundTitle__username,.playbackSoundBadge__lightLink){color:#bbb!important}
+.priboy #content a:hover,.priboy .g-tabs-link.active,.priboy .playbackTimeline__timePassed {color:white!important;border-color:white!important}
+.priboy :is(.searchTitle__input,.search__input,.commentForm__input){
+ background:var(--owt-bg,#000)!important;color:white!important;border:1px solid #444!important;border-radius:2px!important;padding-left:16px!important
+}
+.priboy :is(.soundList__item,.userStreamItem,.trackItem,.commentForm,.g-tabs,.l-main,.l-sidebar,.searchList__item,.soundBadge,.sidebarModule,.sound__soundActions,.listenEngagement,.sc-border-light,.sc-border-bottom){border-color:#292929!important}
+.priboy :is(.mixedSelectionModule,.soundBadge,.sound__body,.trackItem,.commentForm,.soundActions,.listenEngagement,.queue,.queue__item,.queue__header,.queue__itemsContainer,.playbackTimeline,.g-tabs,.commentForm__wrapper,.soundList__item,.userStreamItem,.searchList__item,.searchOptions,.soundTitle,.trackList,.compactTrackList,.sidebarModule,.sc-background-light){
+ background-color:var(--owt-bg,#000)!important;color:#fafafa!important;border-radius:2px!important
+}
+.priboy :is(.trackItem,.queue__item,.compactTrackList__item):hover {background-color:#242424!important}
+.priboy :is(.sc-button-play,.playButton){background-color:#f6f6f6!important;border-color:#f6f6f6!important;color:#111!important}
+.priboy :is(.playbackTimeline__progressBar,.playbackTimeline__progressHandle,.volume__sliderProgress,.volume__sliderHandle){background-color:var(--owt-ink,#eee)!important;border-color:var(--owt-ink,#eee)!important}
+.priboy :is(.playControls__inner,.playControls__wrapper,.playControls__elements,.playbackTimeline,.volume__sliderWrapper){background-color:var(--owt-bg,#000)!important;color:#eee!important;border-color:#454545!important}
+.priboy .playbackTimeline__progressBackground {background:#555!important}
+.priboy .playbackTimeline__duration {color:#ccc!important}
+#priboy-on {position:fixed;right:16px;bottom:72px;z-index:2000;padding:10px 16px;font:14px Consolas,monospace;color:#f5f5f5;background:#000;border:1px solid #888;cursor:pointer}
+#priboy-on[hidden] {display:none!important}
+@media(max-width:900px){
+ .priboy :is(body,#app,#content,.l-content,.l-container):has(#priboy-shell[data-home]){
+  min-width:0!important;max-width:100vw!important;width:100%!important;box-sizing:border-box!important
+ }
+ .priboy #content:has(> #priboy-shell[data-home]){padding-inline:0!important}
+}
+
+/* /you/likes only. Keep the original cards and their lazy loader. */
+.owt-likes #content :is(.g-tabs,.userLibrary__tabs,.collection__tabs,.userLibrary__navigation,.collectionHeader,.collectionSidebar,.l-sidebar,.sidebarModule,.relatedSounds,.mixedSelectionModule,.recommendations,.suggestedUsers,.relatedTracks,.userSuggestions,.sound__comments,.collection__header,.userLibrary__header,.collectionSection__header,.likedSounds__header,.userLibrary__title,.collectionSection__title,.collection__title,.l-collection__tabs,.g-unit-soundBadge__actions) {display:none!important}
+.owt-likes #content :is(.l-main,.l-fluid,.l-userLibrary,.l-collection,.userLibrary__content){margin-inline:0!important;padding-inline:0!important;border:0!important;width:100%!important;max-width:none!important}
+.owt-likes #content [data-owt-list]{padding:0 28px 80px!important;max-width:1280px!important;margin:auto!important;box-sizing:border-box!important;list-style:none!important}
+.owt-likes #content [data-owt-list=tiles]{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:30px 20px!important;
+  counter-reset:owt-track;
+}
+.owt-likes #content [data-owt-list=tiles]::before,.owt-likes #content [data-owt-list=tiles]::after{display:none!important}
+.owt-likes #content [data-owt-list=tiles] :is([data-owt-entry],.soundBadge,.playableTile,[data-testid=track-card]){
+  display:block!important;float:none!important;width:100%!important;min-width:0!important;padding:0!important;margin:0!important;height:auto!important;background:transparent!important;box-sizing:border-box!important
+}
+.owt-likes #content [data-owt-list=tiles] > [data-owt-entry]{
+  position:relative;counter-increment:owt-track;--sleeve:10px 22% 10px 10px;
+}
+.owt-likes #content [data-owt-list=tiles] > [data-owt-entry]::after {
+  content:counter(owt-track,decimal-leading-zero) / "";
+  display:block;position:absolute;z-index:1;top:10px;left:10px;pointer-events:none;
+  padding:4px 7px;border-radius:5px;border:1px solid #ffffff36;
+  font:600 11px/1 Consolas,monospace;letter-spacing:.07em;color:#fff;background:#000c;
+}
+.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__artwork,.playableTile__artwork,.playableTile__artworkLink,.soundBadge__artworkLink){
+  display:block!important;aspect-ratio:1 / 1!important;box-sizing:border-box!important;width:100%!important;height:auto!important;
+  min-height:0!important;padding-block:0!important;contain:size;overflow:hidden!important;
+  border-radius:var(--sleeve)!important;box-shadow:0 0 0 1px #ffffff30;
+}
+.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__artwork,.playableTile__artwork){margin-bottom:11px!important}
+.owt-likes #content [data-owt-list=tiles] :is(.image,.sc-artwork){background-size:cover!important;background-position:center!important}
+.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__description,.soundBadge__titleContainer,.playableTile__description,.playableTile__heading){
+  height:auto!important;max-height:none!important;min-width:0!important;
+}
+html.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__title,.playableTile__mainHeading,.soundBadge__title a,.playableTile__mainHeading a){
+  font:700 16px/1.26 "Segoe UI",Arial,sans-serif!important;letter-spacing:-.02em;color:#fff!important;
+  white-space:normal!important;overflow-wrap:anywhere;overflow:hidden!important;text-overflow:ellipsis;
+  height:auto!important;max-height:2.52em!important;max-width:100%;
+  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+}
+/* The wrapper clips the text. Keep a nested link on the same line as the native heart. */
+html.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__title,.playableTile__mainHeading) a{
+  display:inline!important;
+}
+html.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__title,.playableTile__mainHeading) .sc-truncate{
+  white-space:normal!important;
+}
+html.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__username,.playableTile__usernameHeading,.soundBadge__username a,.playableTile__usernameHeading a){
+  display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:#bdbdbd!important;font:13px/1.45 Consolas,monospace!important;
+}
+.owt-likes #content [data-owt-list=tiles] :is(.soundBadge__username,.playableTile__usernameHeading){margin-top:4px!important}
+.owt-likes #content [data-owt-list=tiles] [data-owt-entry]:is(:hover,:focus-within)::after{opacity:0}
+.owt-likes #content [data-owt-list=tiles] [data-owt-entry]:is(:hover,:focus-within) :is(.soundBadge__artwork,.playableTile__artwork){
+  box-shadow:0 0 0 2px var(--owt-ink,#fff);
+}
+@media (prefers-reduced-motion:no-preference){
+ .owt-likes #content [data-owt-list=tiles] [data-owt-entry]::after{transition:opacity .15s}
+ .owt-likes #content [data-owt-list=tiles] :is(.soundBadge__artwork,.playableTile__artwork){transition:box-shadow .16s}
+}
+.owt-likes #content [data-owt-list=rows] [data-owt-entry]{margin:0!important;background:transparent!important;border-bottom:1px solid #292929!important}
+.owt-likes #content [data-owt-list=rows] [data-owt-entry]:is(:hover,:focus-within){border-color:#999!important}
+.owt-likes #content [data-owt-list=rows] .sound__footer{margin-top:8px!important}
+html.owt-likes #content [data-owt-list=rows] :is(.sound__artwork,.trackItem__artwork,.compactTrackListItem__image){border-radius:8px 22% 8px 8px!important;overflow:hidden}
+html.owt-likes #content [data-owt-list=rows] :is(.soundTitle__title,.trackItem__trackTitle,.compactTrackListItem__trackTitle){font:700 15px/1.3 "Segoe UI",Arial,sans-serif!important;letter-spacing:-.01em}
+.owt-likes #content [data-owt-entry] .sc-button-like.sc-button-selected{color:#fff!important;border-color:#aaa!important}
+.owt-header #priboy-shell{padding-top:52px!important}
+@media(max-width:1100px){
+ html.owt-likes :is(body,#app,#content,.l-content,.l-container,.l-userLibrary,.userLibrary,.collection,.likedSounds){
+   min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important
+ }
+ html.owt-likes #content{padding-inline:0!important}
+}
+@media(max-width:700px){
+ .owt-likes #content [data-owt-list=tiles]{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px!important}
+ .owt-likes #content [data-owt-list]{padding-inline:12px!important}
+}
+
+
+
+/* Keep the SoundCloud event targets intact; let the timeline and title shrink first. */
+html.priboy .playControls__inner{
+ position:fixed!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;min-width:0!important;
+ height:auto!important;min-height:48px;box-shadow:0 -1px #343434!important;background:var(--owt-bg,#000)!important
+}
+html.priboy .playControls__wrapper,html.priboy .playControls__elements{
+ width:100%!important;min-width:0!important;max-width:1280px!important;margin:0 auto!important;
+ box-sizing:border-box!important;overflow:visible!important;height:auto!important;background:var(--owt-bg,#000)!important
+}
+html.priboy .playControls__wrapper{padding:0!important}
+html.priboy .playControls__elements{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:clamp(4px,.65vw,12px)!important;padding:6px clamp(12px,2.1vw,28px)!important;min-height:56px
+}
+html.priboy .playControls__elements>*{float:none!important;margin-inline:0!important;box-sizing:border-box!important}
+html.priboy .playControls__elements :is(.playControls__timeline,.playbackTimeline){flex:1 1 0%!important;width:auto!important;min-width:0!important;margin-inline:0!important;background:transparent!important}
+html.priboy .playControls__elements .playbackTimeline__progressWrapper{min-width:0!important;flex:1 1 auto!important}
+html.priboy .playControls__elements .playControls__soundBadge{flex:0 1 332px!important;width:31%!important;min-width:206px!important;max-width:34%!important;overflow:visible!important;padding:0!important}
+html.priboy .playControls__elements .playbackSoundBadge{display:flex!important;align-items:center!important;min-width:0!important;width:100%!important;gap:8px;overflow:visible!important}
+html.priboy .playbackSoundBadge__avatar{flex:0 0 34px!important;margin:0!important}
+html.priboy .playbackSoundBadge__titleContextContainer,html.priboy .playbackSoundBadge__titleContext{
+ min-width:0!important;flex:1 1 auto!important;width:auto!important;margin:0!important;overflow:hidden!important
+}
+html.priboy .playbackSoundBadge__titleLink{display:block;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+html.priboy .playbackSoundBadge__actions{display:flex!important;align-items:center!important;gap:4px;flex-shrink:0!important;width:auto!important;margin:0!important;overflow:visible!important}
+html.priboy .playControls__elements :is(.playControls__shuffle,.playControls__repeat,.playControls__volume){flex:0 0 32px!important;width:32px!important;margin:0!important}
+html.priboy .playControls__elements :is(.playControl,.skipControl,.shuffleControl,.repeatControl,.volume__button,.playbackSoundBadge__showQueue,.playbackSoundBadge__actions button,.playControls__inlineQueueButton){
+ flex:0 0 32px!important;min-width:32px!important;width:32px!important;height:32px!important;
+ box-sizing:border-box!important;border:0!important;margin:0!important;padding:0!important;background-color:transparent!important;
+ color:#f6f6f6!important;border-radius:6px!important;opacity:1!important;box-shadow:none!important
+}
+html.priboy .playControls__elements button.playControl{flex-basis:38px!important;width:38px!important;height:38px!important;background-color:white!important;border-radius:50%!important}
+html.priboy .playControls__elements button:not(.playControl):hover{background-color:#303030!important}
+html.priboy .playControls__elements button.playControl:hover{background-color:#ddd!important}
+html.priboy .playControls__elements :is(.shuffleControl,.repeatControl):is(.m-active,.m-one,.m-all,.m-shuffling,[aria-pressed=true]){
+ box-shadow:inset 0 -2px #fff!important;background-color:#252525!important
+}
+@media(max-width:950px){
+ html.priboy .playControls__elements{gap:4px!important;padding-inline:12px!important}
+ html.priboy .playControls__elements .playControls__soundBadge{max-width:37%!important}
+ html.priboy .playbackSoundBadge__actions :is(.sc-button-follow,.playbackSoundBadge__follow){display:none!important}
+}
+@media(max-width:730px){
+ html.priboy .playControls__elements{flex-wrap:wrap!important;gap:2px!important;padding:4px 8px!important}
+ html.priboy .playControls__elements>.playControls__timeline,html.priboy .playControls__elements>.playbackTimeline{order:10;flex:1 0 100%!important;height:26px!important}
+ html.priboy .playControls__elements .playControls__soundBadge{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+ html.priboy .playbackSoundBadge__avatar{display:none!important}
+ html.priboy #content{padding-bottom:90px!important}
+}
+@media(max-width:500px){
+ html.priboy .playControls__elements :is(.playControls__shuffle,.playControls__repeat,.shuffleControl,.repeatControl){display:none!important}
+ html.priboy .playControls__elements .playbackSoundBadge{gap:2px}
+}
+
+html.priboy .playControls__elements :is(button.playControl,button.skipControl,button.shuffleControl,button.repeatControl,button.volume__button,button.playbackSoundBadge__showQueue,button.playControls__inlineQueueButton,.playbackSoundBadge button.sc-button-like,.playbackSoundBadge button.sc-button-follow){background-size:20px 20px!important;background-repeat:no-repeat!important;background-position:center!important;text-indent:-9999px!important;overflow:hidden!important}
+html.priboy .playControls__elements :is(button.playControl,button.skipControl__previous,button.skipControl__next,button.shuffleControl,button.repeatControl,button.volume__button,button.playbackSoundBadge__showQueue,button.playControls__inlineQueueButton,.playbackSoundBadge button.sc-button-like,.playbackSoundBadge button.sc-button-follow)::before{display:none!important}
+html.priboy .playControls__elements :is(button.playControl,button.skipControl__previous,button.skipControl__next,button.shuffleControl,button.repeatControl,button.volume__button,button.playbackSoundBadge__showQueue,button.playControls__inlineQueueButton,.playbackSoundBadge button.sc-button-like,.playbackSoundBadge button.sc-button-follow)::after{display:none!important}
+html.priboy .playControls__elements :is(button.playControl,button.skipControl__previous,button.skipControl__next,button.shuffleControl,button.repeatControl,button.volume__button,button.playbackSoundBadge__showQueue,button.playControls__inlineQueueButton,.playbackSoundBadge button.sc-button-like,.playbackSoundBadge button.sc-button-follow) svg{display:none!important}
+html.priboy .playControls__elements button.playControl{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23111%22%20stroke%3D%22%23111%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205L19%2012L8%2019Z%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements button.playControl:is(.playing,.m-playing,[aria-label="Pause" i],[title="Pause" i]){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23111%22%20stroke%3D%22%23111%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%205H10V19H7ZM14%205H17V19H14Z%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements button.skipControl__previous{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23eee%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%205V19M19%205L8%2012L19%2019Z%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements button.skipControl__next{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23eee%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%205V19M5%205L16%2012L5%2019Z%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements button.shuffleControl{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206H5C11%206%2013%2018%2018%2018H21M18%2015L21%2018L18%2021M3%2018H5Q8%2018%2010%2014M14%209Q16%206%2018%206H21M18%203L21%206L18%209%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements button.repeatControl{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011V9Q3%206%206%206H21M18%203L21%206L18%209M21%2013V15Q21%2018%2018%2018H3M6%2015L3%2018L6%2021%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements button.repeatControl.m-one{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011V9Q3%206%206%206H21M18%203L21%206L18%209M21%2013V15Q21%2018%2018%2018H3M6%2015L3%2018L6%2021M11%2011L13%2010V14%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements button.volume__button{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209H7L12%205V19L7%2015H3ZM16%209Q19%2012%2016%2015M19%206Q24%2012%2019%2018%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements .volume.m-muted button.volume__button{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209H7L12%205V19L7%2015H3ZM16%209L22%2015M16%2015L22%209%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements :is(button.playbackSoundBadge__showQueue,button.playControls__inlineQueueButton){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206H21M3%2012H13M3%2018H13M17%2011L22%2015L17%2019Z%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements .playbackSoundBadge button.sc-button-like{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021C9%2018%202%2014%202%208A5%205%200%200%201%2012%207A5%205%200%200%201%2022%208C22%2014%2015%2018%2012%2021Z%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements .playbackSoundBadge button.sc-button-like:is(.sc-button-selected,[aria-pressed=true],[title^="Unlike" i]){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021C9%2018%202%2014%202%208A5%205%200%200%201%2012%207A5%205%200%200%201%2022%208C22%2014%2015%2018%2012%2021Z%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements .playbackSoundBadge button.sc-button-follow{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M11%203A4%204%200%201%201%2010.99%203M3%2020Q3%2014%2011%2014Q16%2014%2017%2020M17%209H23M20%206V12%22%2F%3E%3C%2Fsvg%3E")!important}
+html.priboy .playControls__elements .playbackSoundBadge button.sc-button-follow.sc-button-selected{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23eee%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%203A4%204%200%201%201%209.99%203M2%2020Q2%2014%2010%2014Q16%2014%2017%2020M16%209L18%2011L22%206%22%2F%3E%3C%2Fsvg%3E")!important}
+
+/* Leave media and all of its ancestors unfiltered. */
+.priboy :is(.playControls__elements button,.sc-button-like,.sc-button-follow,.sc-button-repost,.sc-button-play,.playButton,.g-tabs-link):not(:has(img,.sc-artwork,.image,[style*="sndcdn"])) {filter:grayscale(1)}
+
+/* Let the same black surface show through the entire profile and stream. */
+html.priboy #content :is(.userStream,.userStreamItem,.soundList,.soundList__item,.sound,
+ .sound__content,.sound__body,.sound__header,.sound__soundActions,.sound__footer,.sound__waveform,
+ .soundTitle,.soundActions,.soundActions__small,.sc-button-group,.sound__stats,
+ .sidebar,.sidebarModule,.sidebarModule__header,.sidebarModule__content,.sidebarHeader,
+ .userInfo,.userSidebar,.userStats,.userStats__stat,.userLikes,.userFollowings,.soundBadgeList,
+ .soundBadge,.compactTrackList,.compactTrackList__item,.compactTrackListItem,.compactTrackListItem__content,
+ .likedSounds,.playableTile,.userLibrary,.collectionSection,.collection,.streamSidebar) {
+  background-color:transparent!important;
+}
+html.priboy #content .sidebarModule {border-top:1px solid #252525!important;border-radius:0!important}
+html.priboy #content :is(.l-sidebar,.sidebarModule) :is(.soundBadge__artwork,.compactTrackListItem__image,.compactTrackListItem__artwork) {
+  border-radius:5px 13px 5px 5px!important;overflow:hidden;
+}
+html.priboy #content :is(.l-sidebar,.sidebarModule) :is(.soundBadge__title,.compactTrackListItem__trackTitle,.compactTrackListItem__trackTitle a) {
+  font:650 14px/1.3 "Segoe UI",Arial,sans-serif!important;color:#fafafa!important;
+}
+html.priboy #content .sound :is(.soundTitle__title,.soundTitle__username,.soundTitle__titleContainer,.sound__body,.sound__content) {
+  min-width:0!important;
+}
+html.priboy #content .sound :is(.sc-button-play,button.playButton,a.playButton) {
+  background-color:#f6f6f6!important;border-color:#f6f6f6!important;
+  border-radius:50%!important;color:#111!important;
+}
+html.priboy #content .sound :is(.sc-button-play,button.playButton,a.playButton):hover {
+  background-color:#ddd!important;border-color:#ddd!important;
+}
+html.priboy #content .sound :is(.sc-button-like,.sc-button-repost):not(:disabled,[aria-disabled="true"],.sc-button-disabled,.sc-button-selected,[aria-pressed=true]) {
+  color:#e4e4e4!important;background-color:var(--owt-bg,#000)!important;border-color:#454545!important;opacity:1!important;
+}
+html.priboy #content .sound :is(.sc-button-like,.sc-button-repost):not(:disabled,[aria-disabled="true"],.sc-button-disabled,.sc-button-selected,[aria-pressed=true])::before {
+  filter:brightness(0) invert(1);opacity:.88!important;
+}
+html.priboy #content .sound :is(.sc-button-like,.sc-button-repost):is(:disabled,[aria-disabled="true"],.sc-button-disabled) {
+  color:#bdbdbd!important;background-color:var(--owt-bg,#000)!important;border-color:#292929!important;
+}
+html.priboy #content .sound :is(.sc-button-like,.sc-button-repost) :is(.sc-button-count,.sc-button-label,.sc-button__text){color:inherit!important}
+html.priboy #content .sound .soundActions .sc-button:focus-visible {outline:2px solid #fff;outline-offset:2px}
+html.priboy .playControls__elements .playbackSoundBadge__actions :is(button.playbackSoundBadge__showQueue,button.playControls__inlineQueueButton) {
+  position:relative!important;inset:auto!important;transform:none!important;align-self:center!important;vertical-align:middle!important
+}
+html.priboy:not(.owt-likes) #content:has(.soundList__item,.userStreamItem,.userInfo) {
+  padding-bottom:84px!important;
+}
+@media (max-width:730px){
+  html.priboy:not(.owt-likes) #content:has(.soundList__item,.userStreamItem,.userInfo){padding-bottom:112px!important}
+}
+
+html.priboy.owt-likes.owt-plain-covers #content [data-owt-list=tiles] > [data-owt-entry]::after{display:none!important}

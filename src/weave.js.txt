@@ -1,0 +1,99 @@
+const weave=document.createElement('canvas');
+weave.id='weave';weave.hidden=true;weave.setAttribute('aria-hidden','true');
+shadow.append(weave);
+const pen=weave.getContext('2d');
+let weaveFrame=0,weaveTime=0,weaveLast=0,interval=1000/30,due=0;
+const steps=100,ys=new Float32Array(steps+1),widths=new Float32Array(steps+1),twists=new Float32Array(steps+1);
+function paintWeave(){
+ const w=weave.width,h=weave.height,t=weaveTime;
+ const {sin,cos,PI}=Math;
+ pen.clearRect(0,0,w,h);
+ pen.strokeStyle=pen.fillStyle=palettes[prefs.theme].ink;
+ pen.lineWidth=1;
+ if(prefs.background==='stars'){
+  for(let i=1;i<=220;i++){
+   const k=i%5+1;
+   const x=((i*.618034+t*.014*k)%1)*w,y=((i*i*.414214+1+t*.006*k)%1)*h;
+   pen.globalAlpha=.55+.35*sin(t*3+i);
+   const size=k*.35+.45;
+   pen.fillRect(x,y,size,size);
+   if(i%19===0){pen.fillRect(x-2,y,6,1);pen.fillRect(x,y-2,1,6)}
+  }
+  return;
+ }
+ const dx=w/steps;
+ if(prefs.background==='terrain'){
+  for(let i=0;i<=steps;i++){
+   const x=i/steps;
+   ys[i]=h*(.36+.07*sin(8*x+t)+.06*cos(12*x-1.6*t));
+   widths[i]=h*(.4+.12*cos(5*x-t));
+   twists[i]=h*.065*sin(17*x+t);
+  }
+  pen.globalAlpha=.57;pen.beginPath();
+  for(let j=0;j<28;j++){
+   const v=j/27,k=sin(5*v+t);
+   for(let i=0;i<=steps;i++){
+    const y=ys[i]+v*widths[i]+k*twists[i];
+    if(i===0)pen.moveTo(0,y);else pen.lineTo(i*dx,y);
+   }
+  }
+  pen.stroke();return;
+ }
+ // Standing waves with fixed ends. Signed widths twist each ribbon.
+ const strands=w<650?11:17;
+ for(let b=0;b<3;b++){
+  const angle=b*2*PI/3;
+  const sway=sin(t*1.35+angle),lift=cos(t*1.8-angle),turn=sin(t*1.07+angle);
+  for(let i=0;i<=steps;i++){
+   const x=i/steps,u=PI*x,envelope=sin(u);
+   const bend=.105*sin(2*u)*sway+.09*sin(3*u)*lift;
+   const centre=.515+.235*cos(2*u+angle)+bend+.045*envelope*turn;
+   const twist=3.25*u+angle+.95*turn+.6*sin(2*u)*lift;
+   ys[i]=h*centre;
+   widths[i]=h*(.115+.034*sway)*cos(twist);
+   twists[i]=h*.036*sin(twist);
+  }
+  pen.globalAlpha=.36+.12*lift;
+  pen.beginPath();
+  for(let j=0;j<strands;j++){
+   const v=j*2/(strands-1)-1,k=1-v*v;
+   for(let i=0;i<=steps;i++){
+    const y=ys[i]+v*widths[i]+k*twists[i];
+    if(i===0)pen.moveTo(0,y);else pen.lineTo(i*dx,y);
+   }
+  }
+  pen.stroke();
+ }
+}
+function weaveTick(now){
+ if(now>=due-1){
+  const elapsed=now-weaveLast;
+  weaveTime+=Math.min(110,elapsed)*.00031*prefs.speed;
+  weaveLast=now;paintWeave();
+  if(elapsed>68)interval=50;
+  due=Math.max(now+interval*.5,due+interval);
+ }
+ weaveFrame=requestAnimationFrame(weaveTick);
+}
+function refreshWeave(){
+ cancelAnimationFrame(weaveFrame);
+ weave.hidden=!pen||!prefs.weave||!host.isConnected||!host.hasAttribute('data-home');
+ if(weave.hidden||document.hidden){
+  if(weave.width>1)weave.width=weave.height=1;
+  return;
+ }
+ if(settings.open||panel.open||enlarged.open)return;
+ const w=weave.clientWidth,h=weave.clientHeight;
+ if(!w||!h)return;
+ const ratio=Math.min(1,1152/w,900/h,Math.sqrt(720000/(w*h)));
+ const width=Math.round(w*ratio),height=Math.round(h*ratio);
+ if(weave.width!==width||weave.height!==height){weave.width=width;weave.height=height}
+ paintWeave();
+ if(prefs.motion&&!reducedMotion.matches){
+  interval=1000/30;weaveLast=performance.now();due=weaveLast+interval;
+  weaveFrame=requestAnimationFrame(weaveTick);
+ }
+}
+new ResizeObserver(entries=>{
+ if(!weave.hidden&&entries[0].contentRect.width)refreshWeave();
+}).observe(weave);

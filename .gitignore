@@ -1,0 +1,8 @@
+.env*
+.dev.vars*
+*.secret
+*.log
+__pycache__/
+.wrangler/
+node_modules/
+cloudflare/

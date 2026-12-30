@@ -1,0 +1,267 @@
+// Use our packaged PNG. Keep the site's links in place so their current URLs
+// are available again as soon as the user turns the theme off.
+const tabIcon=document.createElement('link');
+tabIcon.rel='icon';tabIcon.type='image/png';
+tabIcon.href='data:image/png;base64,__TAB_ICON__';
+const originalIcons=new Map();
+const iconWatcher=new MutationObserver(syncTabIcon);
+function syncTabIcon(){
+ if(!host.isConnected||!document.head)return;
+ for(const link of originalIcons.keys())if(!link.isConnected)originalIcons.delete(link);
+ for(const link of all('link[rel~="icon" i]',document.head)){
+  if(link===tabIcon)continue;
+  originalIcons.set(link,link.getAttribute('rel'));
+  link.rel='owt-original-icon';
+ }
+ if(tabIcon.parentNode!==document.head)document.head.append(tabIcon);
+}
+function enableTabIcon(){
+ syncTabIcon();
+ iconWatcher.observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:['rel']});
+}
+function restoreTabIcon(){
+ iconWatcher.disconnect();
+ for(const [link,rel] of originalIcons)if(link.rel==='owt-original-icon')link.setAttribute('rel',rel);
+ originalIcons.clear();tabIcon.remove();
+}
+
+const panel=document.createElement('dialog');
+panel.id='listening';panel.setAttribute('aria-labelledby','stats-title');
+panel.innerHTML='<header><h2 id="stats-title">Статистика</h2><button id="dismiss" aria-label="Закрыть" autofocus>'+icon('close')+'</button></header>'+
+ '<div class="scope"><span>Время прослушивания</span><div><button data-days="7" aria-pressed="true">7 дней</button><button data-days="30" aria-pressed="false">30 дней</button></div></div>'+
+ '<div class="metrics"><strong id="duration"></strong><span id="counts"></span></div>'+
+ '<div id="chart" role="img"></div><p id="empty">Включи трек в SoundCloud. Здесь появятся время прослушивания и твои фавориты.</p>'+
+ '<div class="ranks"><section><h3>Топ треков</h3><ol id="songs"></ol></section><section><h3>Топ артистов</h3><ol id="artists"></ol></section></div>'+
+ '<footer><span id="privacy">Только в этом браузере · 30 дней</span><button id="reset">Очистить</button><span id="confirm" hidden>Удалить за 30 дней? <button id="yes">Удалить</button> <button id="no">Отмена</button></span></footer>';
+$('.shell').append(panel);
+const brand=$('.brand');
+const store=chrome.storage.local;
+const prefix='owtDay:';
+const session=crypto.randomUUID();
+let currentDay='',bucket={},modified=false,unsaved=0,previous=null,period=7,renderId=0;
+function dateId(date){
+ return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function days(count){
+ const today=new Date();
+ return Array.from({length:count},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+1-count+i,12));
+}
+async function statsKeys(){
+ const keys=store.getKeys?await store.getKeys():Object.keys(await store.get(null));
+ return keys.filter(k=>k.startsWith(prefix));
+}
+async function pruneOldDays(){
+ try{
+  const first=dateId(days(30)[0]);
+  const stale=(await statsKeys()).filter(k=>k.slice(prefix.length,prefix.length+10)<first);
+  if(stale.length)await store.remove(stale);
+ }catch{storageError()}
+}
+function storageError(){
+ $('#privacy').textContent='Не удалось обновить статистику';
+}
+function flush(){
+ if(!modified||!chrome.runtime?.id)return;
+ const key=prefix+currentDay+':'+session;
+ modified=false;unsaved=0;
+ const data=bucket;
+ store.set({[key]:data}).catch(()=>{
+  if(bucket===data)modified=true;
+  storageError()
+ });
+}
+function record(track,seconds){
+ const today=dateId(new Date());
+ if(today!==currentDay){
+  flush();
+  if(currentDay)pruneOldDays();
+  currentDay=today;bucket={};
+ }
+ const entry=bucket[track.route]??={title:track.title,artist:track.artist,profile:track.profile,seconds:0};
+ entry.seconds+=seconds;
+ unsaved+=seconds;modified=true;
+ if(unsaved>=10)flush();
+ if(panel.open)renderStats();
+}
+function playerTime(player){
+ const time=q('.playbackTimeline__timePassed',player);
+ const label=time?.querySelector('[aria-hidden="true"]')?.textContent||time?.textContent||'';
+ const clock=label.match(/(?:\d+:)?\d{1,3}:\d\d/);
+ if(clock)return clock[0].split(':').reduce((n,s)=>60*n+Number(s),0);
+ const value=q('.playbackTimeline__progressWrapper[aria-valuenow]',player)?.getAttribute('aria-valuenow');
+ return value?Math.floor(Number(value)):NaN;
+}
+function stopListening(){
+ previous=null;brand.removeAttribute('data-playing');flush();
+}
+function samplePlayer(){
+ const player=q('.playControls__inner')||q('.playControls');
+ if(!player){stopListening();return}
+ const button=q('.playControl,.playControls__play',player);
+ const active=button?.matches('.playing,.m-playing,[title^="Pause" i],[aria-label^="Pause" i],[title^="Пауза" i],[aria-label^="Пауза" i]');
+ const paused=!active&&button?.matches('[title="Play" i],[aria-label="Play" i],[title="Воспроизвести" i],[aria-label="Воспроизвести" i]');
+ if(paused){stopListening();return}
+ const title=q('.playbackSoundBadge__titleLink,.playbackSoundBadge__titleContext a[href*="/"][title]',player);
+ const link=title?.closest('a')||title?.querySelector('a');
+ const route=relative(link);
+ const position=playerTime(player),now=performance.now();
+ if(!isTrack(route)||!Number.isFinite(position)){
+  stopListening();brand.toggleAttribute('data-playing',!!active);return;
+ }
+ if(previous?.active&&!active){
+  stopListening();return
+ }
+ if(!previous||previous.route!==route){
+  flush();
+  previous={route,position,at:now,moving:false,active};
+ }
+ const delta=position-previous.position,elapsed=(now-previous.at)/1000;
+ // Only a normal forward tick earns time. A stalled, skipped or reset
+ // timeline establishes a new baseline instead.
+ if(delta!==0){
+  const valid=delta>0&&elapsed<=75&&delta<=Math.ceil(elapsed+.12)&&Math.abs(delta-elapsed)<1.65;
+  if(prefs.tracking&&valid&&(active===previous.active||previous.moving)){
+   const by=q('.playbackSoundBadge__lightLink,.playbackSoundBadge__username a',player);
+   const profile=relative(by?.closest('a')||by?.querySelector('a'));
+   const label=node=>textOf(node?.querySelector('[aria-hidden="true"]'))||tidy(node?.title)||textOf(node);
+   record({route,title:label(title)||route.split('/')[2],artist:label(by)||route.split('/')[1],profile:isArtist(profile)?profile:''},delta);
+  }
+  previous={route,position,at:now,moving:valid,active};
+ }else if(elapsed>2.5){
+  previous.moving=false;previous.at=now;flush();
+ }
+ previous.active=active;
+ brand.toggleAttribute('data-playing',!!active||previous.moving);
+}
+window.addEventListener('pagehide',stopListening);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+let historyCache={};
+function duration(seconds){
+ const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+ return h?h+' ч '+m+' мин':m?m+' мин '+s+' с':s+' с';
+}
+function ranking(selector,records){
+ const box=$(selector);
+ const sorted=[...records.values()].sort((a,b)=>b.seconds-a.seconds).slice(0,5);
+ const layout=JSON.stringify(sorted.map(t=>[t.route,t.name,t.by]));
+ if(box.layout===layout){
+  for(const [i,t] of sorted.entries()){
+   const row=box.children[i];
+   row.lastElementChild.textContent=duration(t.seconds);
+   row.style.setProperty('--share',100*t.seconds/sorted[0].seconds+'%');
+  }
+  return;
+ }
+ const focused=box.contains(shadow.activeElement)?shadow.activeElement.getAttribute('href'):null;
+ box.layout=layout;box.replaceChildren();
+ for(const [i,item] of sorted.entries()){
+  const row=document.createElement('li'),rank=document.createElement('span'),name=document.createElement(item.route?'a':'span'),time=document.createElement('time');
+  rank.textContent=String(i+1).padStart(2,'0');
+  if(item.route)name.href=item.route;
+  name.textContent=item.name;name.title=item.name;
+  if(item.by){
+   const artist=document.createElement('small');artist.textContent=item.by;name.append(artist);
+   name.title+=' · '+item.by;
+  }
+  time.textContent=duration(item.seconds);
+  row.style.setProperty('--share',100*item.seconds/sorted[0].seconds+'%');
+  row.append(rank,name,time);box.append(row);
+  if(focused&&item.route===focused)name.focus({preventScroll:true});
+ }
+}
+function renderStats(){
+ const dates=days(period),daily=new Map(dates.map(d=>[dateId(d),0]));
+ const songs=new Map(),artists=new Map();
+ let total=0;
+ for(const [key,data] of Object.entries({...historyCache,[prefix+currentDay+':'+session]:bucket})){
+  const day=key.slice(prefix.length,prefix.length+10);
+  if(!daily.has(day)||!data)continue;
+  for(const [route,t] of Object.entries(data)){
+   if(!isTrack(route)||!Number.isFinite(t?.seconds)||t.seconds<=0)continue;
+   const by=isArtist(t.profile)?t.profile:'';
+   const artistKey=by||t.artist;
+   if(!songs.has(route))songs.set(route,{name:t.title,by:t.artist,route,seconds:0});
+   if(!artists.has(artistKey))artists.set(artistKey,{name:t.artist,route:by,seconds:0});
+   songs.get(route).seconds+=t.seconds;artists.get(artistKey).seconds+=t.seconds;
+   daily.set(day,daily.get(day)+t.seconds);total+=t.seconds;
+  }
+ }
+ $('#duration').textContent=duration(total);
+ $('#counts').textContent='Треков '+songs.size+'  /  Артистов '+artists.size;
+ const chart=$('#chart'),peak=Math.max(1,...daily.values());
+ if(chart.childElementCount!==period)chart.replaceChildren();
+ const descriptions=[];
+ for(const [i,d] of dates.entries()){
+  const seconds=daily.get(dateId(d)),day=chart.children[i]||document.createElement('div');
+  if(!day.parentNode){
+   day.append(document.createElement('i'),document.createElement('span'));chart.append(day);
+  }
+  const [bar,label]=day.children;
+  const short=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+  day.title=short+' · '+duration(seconds);descriptions.push(day.title);
+  bar.style.height=Math.max(2,seconds*100/peak)+'%';
+  bar.classList.toggle('filled',seconds>0);
+  label.textContent=period===7?d.toLocaleDateString('ru-RU',{weekday:'short'}):i%7===0&&i<28||i===29?short:'';
+ }
+ chart.setAttribute('aria-label',descriptions.join(', '));
+ $('.ranks').hidden=!total;$('#empty').hidden=!!total;
+ ranking('#songs',songs);ranking('#artists',artists);
+}
+async function loadStats(){
+ const id=++renderId;
+ try{
+  const keys=await statsKeys();
+  const data=keys.length?await store.get(keys):{};
+  if(id!==renderId||!panel.open)return;
+  historyCache=data;
+ }catch{storageError()}
+ renderStats();
+}
+$('#stats').onclick=()=>{
+ closeProfile();closeSearch();$('#quick').hidden=true;
+ $('#confirm').hidden=true;$('#reset').hidden=false;
+ panel.showModal();panel.scrollTop=0;renderStats();loadStats();refreshKnot();
+};
+panel.onclose=()=>{if(panel.open)return;++renderId;historyCache={};refreshKnot()};
+$('#dismiss').onclick=()=>panel.close();
+panel.addEventListener('keydown',e=>e.stopPropagation());
+panel.onclick=e=>{
+ if(e.target!==panel)return;
+ const b=panel.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
+};
+for(const button of all('[data-days]',panel))button.onclick=()=>{
+ period=Number(button.dataset.days);
+ for(const b of all('[data-days]',panel))b.setAttribute('aria-pressed',String(b===button));
+ renderStats();
+};
+$('#reset').onclick=()=>{$('#reset').hidden=true;$('#confirm').hidden=false;$('#no').focus()};
+$('#no').onclick=()=>{$('#reset').hidden=false;$('#confirm').hidden=true;$('#reset').focus()};
+function clearLocalCounts(){
+ ++renderId;bucket={};historyCache={};unsaved=0;modified=false;previous=null;
+ if(panel.open)renderStats();
+}
+$('#yes').onclick=async()=>{
+ $('#yes').disabled=true;
+ try{
+  clearLocalCounts();
+  await store.set({owtCleared:Date.now()});
+  const keys=await statsKeys();
+  if(keys.length)await store.remove(keys);
+  clearLocalCounts();$('#no').click();
+ }catch{storageError()}finally{$('#yes').disabled=false}
+};
+chrome.storage.onChanged?.addListener((changes,area)=>{
+ if(area!=='local')return;
+ if(changes.owtCleared)clearLocalCounts();
+ if(!panel.open)return;
+ for(const [key,change] of Object.entries(changes)){
+  if(!key.startsWith(prefix)||key.endsWith(':'+session))continue;
+  if(change.newValue)historyCache[key]=change.newValue;
+  else delete historyCache[key];
+  renderStats();
+ }
+});
+
+

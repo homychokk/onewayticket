@@ -1,0 +1,539 @@
+(() => {
+'use strict';
+const root=document.documentElement;
+if(document.getElementById('priboy-shell'))return;
+const host=document.createElement('div');
+host.id='priboy-shell';
+const shadow=host.attachShadow({mode:'closed'});
+const $=selector=>shadow.querySelector(selector);
+const on=document.createElement('button');
+on.id='priboy-on';
+on.textContent='> Включить onewayticket';
+on.hidden=true;
+document.body.append(on);
+
+const paths={
+ expand:'M4 14V20H10M4 20L11 13M14 4H20V10M20 4L13 11',
+ share:'M8 11L16 6M8 13L16 18M8 12A3 3 0 1 1 2 12A3 3 0 1 1 8 12M22 5A3 3 0 1 1 16 5A3 3 0 1 1 22 5M22 19A3 3 0 1 1 16 19A3 3 0 1 1 22 19',
+ dots:'M12 4v1M12 11.5v1M12 19v1',
+ prev:'M5 5V19M19 5L8 12L19 19Z',next:'M19 5V19M5 5L16 12L5 19Z',
+ resume:'M7 4L20 12L7 20Z',pause:'M6 5H10V19H6ZM14 5H18V19H14Z',
+ terminal:'M3 5L10 12L3 19',
+ stats:'M4 20V14M10 20V4M16 20V10M22 20V7',
+ gear:'M10 2H14L14.7 4.5L16.3 5.2L18.6 4L21 6.5L19.8 8.8L20.5 10.4L23 11V14L20.5 14.6L19.8 16.2L21 18.5L18.6 21L16.3 19.8L14.7 20.5L14 23H10L9.3 20.5L7.7 19.8L5.4 21L3 18.5L4.2 16.2L3.5 14.6L1 14V11L3.5 10.4L4.2 8.8L3 6.5L5.4 4L7.7 5.2L9.3 4.5ZM15.7 12.5A3.7 3.7 0 1 1 8.3 12.5A3.7 3.7 0 1 1 15.7 12.5Z',
+ close:'M5 5L19 19M19 5L5 19',
+ music:'M9 17V5L21 3V15M9 17A3 3 0 1 1 3 17A3 3 0 1 1 9 17M21 15A3 3 0 1 1 15 15A3 3 0 1 1 21 15M9 9L21 7',
+ feed:'M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14',
+ playlist:'M3 5H20M3 11H13M3 17H10M16 11L22 15L16 19Z',
+ history:'M3 10A9 9 0 1 1 4 17M3 4V10H9M12 7V12L16 15',
+ home:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+ heart:'M12 21C9 18 2 14 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8C22 14 15 18 12 21Z',
+ search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',
+ arrow:'M4 12H20M14 6L20 12L14 18',
+ user:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21C4 12 20 12 20 21',
+ power:'M12 2V11M6 5A9 9 0 1 0 18 5'
+};
+function icon(key){
+ if(key==='terminal')return '<svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths.terminal+'"/><path class="cursor" d="M14 19H25"/><g class="levels"><path d="M14 19V9"/><path d="M18 19V4"/><path d="M22 19V8"/><path d="M26 19V12"/></g></svg>';
+ return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';
+}
+__FIGURES__
+// Trefoil tube in 3D. Construct the circular sections once and rotate their
+// local coordinate frames. Depth sorting hides the far side at intersections.
+function wireKnot(button){
+ const canvas=button.querySelector('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx){button.parentElement.hidden=true;return ()=>{}}
+ const tau=Math.PI*2, count=152, sides=26;
+ const {sin,cos,hypot}=Math;
+ const unit=([x,y,z])=>{const d=hypot(x,y,z);return [x/d,y/d,z/d]};
+ const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+ const rings=Array.from({length:count},(_,i)=>{
+  const t=tau*i/count;
+  const center=[sin(t)+2*sin(t*2),cos(t)-2*cos(t*2),-1.08*sin(t*3)];
+  const tangent=unit([cos(t)+4*cos(2*t),-sin(t)+4*sin(2*t),-3.24*cos(t*3)]);
+  const u=unit(cross(tangent,[0,0,1])),v=cross(tangent,u);
+  const points=new Float32Array(3*sides);
+  for(let j=0;j<sides;j++){
+   const a=tau*j/sides;
+   for(let k=0;k<3;k++)points[j*3+k]=center[k]+.59*(cos(a)*u[k]+sin(a)*v[k]);
+  }
+  return {points,center,z:0};
+ });
+ let phase=0,frame=0,last=0,visible=false;
+ function draw(ctx,shape){
+  const n=ctx.canvas.width,scale=n/7.9;
+  const palette=palettes[prefs.theme];
+  if(shape!=='knot'){drawFigure(ctx,n,phase,shape,palette.ink);return}
+  const a=phase+.28,b=.37*sin(phase*1.7+.3),c=.72*sin(phase*1.4+.22);
+  const ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),cc=cos(c),sc=sin(c);
+  const xx=ca*cc-sa*sb*sc,xy=-sa*cb,xz=ca*sc+sa*sb*cc;
+  const yx=sa*cc+ca*sb*sc,yy=ca*cb,yz=sa*sc-ca*sb*cc;
+  const zx=-cb*sc,zy=sb,zz=cb*cc;
+  for(const r of rings){
+   const [x,y,z]=r.center;
+   r.z=zx*x+zy*y+zz*z;
+  }
+  rings.sort((a,b)=>a.z-b.z);
+  ctx.clearRect(0,0,n,n);
+  ctx.lineWidth=Math.max(.85,n/470);
+  ctx.fillStyle=palette.bg;ctx.strokeStyle=palette.ink;
+  for(const {points:p,z:depth} of rings){
+   ctx.beginPath();
+   for(let j=0;j<p.length;j+=3){
+    const x=p[j],y=p[j+1],z=p[j+2],k=scale*17/(17-zx*x-zy*y-zz*z);
+    ctx.lineTo(n/2+k*(xx*x+xy*y+xz*z),n/2+k*(yx*x+yy*y+yz*z));
+   }
+   ctx.closePath();ctx.fill();
+   ctx.globalAlpha=Math.min(1,.79+depth*.117);
+   ctx.stroke();
+   ctx.globalAlpha=1;
+  }
+ }
+ let target=ctx;
+ function animate(now){
+  if(now-last>=32){
+   phase+=Math.min(now-last,80)*.00026*prefs.speed;last=now;draw(target,prefs.figure);
+  }
+  frame=requestAnimationFrame(animate);
+ }
+ function refreshKnot(){
+  refreshWeave();
+  cancelAnimationFrame(frame);
+  button.title=prefs.motion?'Остановить анимацию':'Включить анимацию';
+  button.setAttribute('aria-label',button.title);
+  if((prefs.view==='cover'||!host.hasAttribute('data-home')||!canvas.isConnected)&&canvas.width>1)canvas.width=canvas.height=1;
+  if(prefs.view==='cover'||!canvas.isConnected||document.hidden||enlarged.open||$('#listening')?.open)return;
+  if(settings.open){
+   for(const option of choices){
+    const mini=option.querySelector('canvas').getContext('2d');
+    if(!mini)continue;
+    draw(mini,option.dataset.figure);
+    if(option.dataset.figure===prefs.figure)target=mini;
+   }
+   if(prefs.motion&&target!==ctx){last=performance.now();frame=requestAnimationFrame(animate)}
+   return;
+  }
+  if(!canvas.clientWidth)return;
+  target=ctx;
+  const n=Math.min(640,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,1.3)));
+  if(canvas.width!==n)canvas.width=canvas.height=n;
+  draw(target,prefs.figure);
+  if(visible&&prefs.motion){last=performance.now();frame=requestAnimationFrame(animate)}
+ }
+ new ResizeObserver(refreshKnot).observe(canvas);
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refreshKnot()}).observe(canvas);
+ document.addEventListener('visibilitychange',refreshKnot);
+ button.onclick=()=>savePrefs({motion:!prefs.motion});
+ return refreshKnot;
+}
+
+function search(id){
+ return '<form id="'+id+'" action="/search" role="search"><span>&gt;</span><input type="search" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="'+id+'-results" aria-label="Поиск музыки" name="q" maxlength="160" placeholder="Трек или исполнитель" required><button title="Найти" aria-label="Найти">'+icon('search')+'</button><div class="results" role="listbox" aria-label="Подсказки" id="'+id+'-results" hidden></div></form>';
+}
+const links=[['/you/sets','Плейлисты'],['/you/history','История']];
+shadow.innerHTML='<style>__STYLE__</style><div class="shell">'+
+ '<nav aria-label="Навигация onewayticket"><a href="/discover" class="brand" aria-label="onewayticket">'+icon('terminal')+'onewayticket</a>'+
+ '<div class="tabs"><a id="main" href="/discover">'+icon('home')+'Главное меню</a><a id="liked" href="/you/likes">'+icon('heart')+'Мои любимые</a></div>'+
+ '<div class="tools"><button id="find" title="Поиск" aria-label="Поиск">'+icon('search')+'</button><button id="stats" title="Статистика" aria-label="Статистика" aria-haspopup="dialog">'+icon('stats')+'</button><button id="user" title="Профиль" aria-label="Профиль">'+icon('user')+'</button><button id="settings" title="Настройки" aria-label="Настройки" aria-haspopup="dialog">'+icon('gear')+'</button><button id="off" title="Вернуть интерфейс SoundCloud" aria-label="Вернуть интерфейс SoundCloud">'+icon('power')+'</button></div></nav>'+
+ '<section id="account" hidden><form id="profile-form"><input id="handle" aria-label="Имя пользователя SoundCloud" placeholder="Имя или ссылка на профиль SoundCloud" required><button title="Открыть профиль">'+icon('arrow')+'</button></form></section>'+
+ search('quick')+
+ '<section class="home"><div><h1>Главное меню</h1>'+search('lookup')+
+ '<div class="links">'+links.map(([url,name],i)=>'<a href="'+url+'"><span>'+icon(['playlist','history'][i])+'</span>'+name+icon('arrow')+'</a>').join('')+'</div></div>'+
+ '<div class="visual"><button id="knot" type="button" aria-label="Остановить анимацию"><canvas width="500" height="500" aria-hidden="true"></canvas></button>'+
+ '</div></section>'+
+ '<section class="favorites"><h2>'+icon('heart')+'Мои любимые</h2></section></div>';
+
+let enabled=true,lastRoute='',mounted=null;
+const path=()=>location.pathname.replace(/\/+$/,'')||'/';
+function nativeLink(route){
+ return Array.from(document.links).find(a=>a.origin===location.origin&&a.pathname===route&&!a.search&&a.target!=='_blank'&&!a.hasAttribute('download'));
+}
+function navigate(route){
+ if(route===path()&&!location.search){window.scrollTo(0,0);return}
+ const a=nativeLink(route);
+ if(a)a.click();
+ else location.assign(route);
+}
+shadow.addEventListener('click',e=>{
+ const a=e.target.closest('a');
+ if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;
+ if(panel.open)panel.close();
+ e.preventDefault();navigate(a.getAttribute('href'));
+});
+const q=(sel,node=document)=>node.querySelector(sel);
+const all=(sel,node=document)=>Array.from(node.querySelectorAll(sel));
+const tidy=s=>(s||'').trim().replace(/\s+/g,' ').slice(0,128);
+const textOf=a=>tidy(a?.textContent)||tidy(a?.title)||tidy(a?.getAttribute('aria-label'));
+function relative(a){
+ if(!a?.href||a.origin!==location.origin||!/^https?:$/.test(a.protocol)||a.pathname.startsWith('//'))return '';
+ return a.pathname.replace(/\/$/,'')||'/';
+}
+const notUser=/^\/(?:you|search|discover|charts|stream|feed|upload|popular|settings|stations|genres|tags|jobs|pages|imprint|signin|signout|messages|notifications|mobile|terms|people|connect|checkout|subscriptions|pro|go|artists|library|premium|account|login|logout|tracks|playlists|groups)(\/|$)/i;
+const isArtist=route=>/^\/[\w-]+$/.test(route)&&!notUser.test(route);
+const isTrack=route=>/^\/[\w-]+\/[\w-]+$/.test(route)&&!notUser.test(route)&&!/(?:\/sets|\/likes|\/reposts|\/following|\/followers|\/tracks|\/albums|\/popular-tracks)$/.test(route);
+const accountSelectors=[
+ '.userNav a.userNav__usernameLink','.header__userNavUsername[href]','a.userNav__username','a.userNav__avatar',
+ '.header__userNav a[href]','.userNav a[href]','.header a[aria-label*="profile" i]',
+ '.userMenu__profile[href]','.userNav__profile[href]','.userMenu a[href]','.userNavMenu a[href]','.userMenuItem a[href]','.dropdownContent a[href]',
+ '.header a[href]:has(.userNav__avatar)','.header__userNav a[href]:has(.sc-artwork)'];
+function profileLink(){
+ for(const sel of accountSelectors){
+  for(const a of all(sel)){
+   const route=relative(a);
+   if(isArtist(route)&&(!sel.includes('dropdownContent')||/profile|профиль/i.test(textOf(a))||a.matches('[class*="profile" i]')))return route;
+  }
+ }
+ return '';
+}
+function openAccountRoute(route){
+ const link=nativeLink(route);
+ if(link?.matches('[aria-haspopup],.userNav__usernameButton,[role="button"]')){
+  location.assign(route);return
+ }
+ navigate(route);
+}
+let profileRun=0;
+function closeProfile(){
+ ++profileRun;
+ $('#account').hidden=true;
+ root.classList.remove('owt-header');
+ $('#user').setAttribute('aria-expanded','false');
+}
+function openProfile(){
+ if(!$('#account').hidden){closeProfile();return}
+ const direct=profileLink();
+ if(direct){openAccountRoute(direct);return}
+ const login=q('.header .signIn,.header .loginButton,.header__login,.header .signInButton');
+ const menu=q('.userNav__usernameButton,button.userNav__username,.userNav__button,.header__userNav button[aria-haspopup],.userNav [role="button"][aria-haspopup]');
+ if(!menu&&login){login.click();return}
+ const request=++profileRun,from=location.href;
+ function lookup(tries){
+  if(request!==profileRun||from!==location.href||!enabled)return;
+  const route=profileLink();
+  if(route){
+   if(menu?.getAttribute('aria-expanded')==='true')menu.click();
+   closeProfile();openAccountRoute(route);return
+  }
+  if(tries>0){setTimeout(()=>lookup(tries-1),80);return}
+  // Leave the native account controls accessible if the page changed its markup.
+  $('#account').hidden=false;
+  $('#user').setAttribute('aria-expanded','true');
+  root.classList.add('owt-header');
+  $('#handle').focus();
+ }
+ if(menu&&menu.getAttribute('aria-expanded')!=='true'){
+  if(menu.matches('a[href]'))menu.addEventListener('click',e=>e.preventDefault(),{once:true});
+  menu.click()
+ }
+ lookup(menu?8:0);
+}
+$('#user').onclick=openProfile;
+$('#profile-form').onsubmit=e=>{
+ e.preventDefault();
+ const handle=$('#handle');
+ const route='/'+handle.value.trim().replace(/^(?:https?:\/\/)?(?:www\.)?soundcloud\.com\//i,'').replace(/^[@/]|\/$/g,'');
+ if(!isArtist(route)){handle.setCustomValidity('Введите короткое имя из адреса профиля SoundCloud');handle.reportValidity();return}
+ closeProfile();navigate(route);
+};
+$('#handle').oninput=e=>e.target.setCustomValidity('');
+$('#handle').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')closeProfile()};
+const resultsSelector='.headerSearch__list,.searchAutocomplete__list,.headerSearch__results,.headerSearch__suggestions,.searchAutocomplete,.searchSuggestions,.searchTypeahead,.typeahead,.searchDropdown,.headerSearch [role="listbox"],[class*="suggestion" i][role="option"]';
+const loaded='.soundTitle__title,.soundTitle__username,.playableTile__mainHeading,.playableTile__usernameHeading,.trackItem__trackTitle,.trackItem__username,.soundBadge__title,.soundBadge__username,.playbackSoundBadge__titleLink,.playbackSoundBadge__lightLink,.compactTrackListItem__trackTitle,.searchItem__title';
+const fold=v=>tidy(v).toLowerCase().replace(/ё/g,'е');
+let searchActive=null,searchTimer,resultsTimer,mirrored=null;
+const searchWatcher=new MutationObserver(changes=>{
+ if(!searchActive)return;
+ if(changes.some(m=>m.target.parentElement?.closest(resultsSelector)||m.target.closest?.(resultsSelector)||[...m.addedNodes].some(n=>n.matches?.(resultsSelector)||n.querySelector?.(resultsSelector)))){
+  clearTimeout(resultsTimer);resultsTimer=setTimeout(showSuggestions,50);
+ }
+});
+function mirror(term){
+ const field=q('input.headerSearch__input,.headerSearch input[type="search"],.headerSearch input[name="q"]');
+ if(!field||field.disabled)return;
+ if(!mirrored)mirrored={field,old:field.value};
+ const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+ setter.call(field,term);
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+
+}
+function closeSearch(){
+ clearTimeout(searchTimer);clearTimeout(resultsTimer);searchWatcher.disconnect();
+ if(searchActive){
+  searchActive.box.hidden=true;
+  searchActive.input.setAttribute('aria-expanded','false');
+  searchActive.input.removeAttribute('aria-activedescendant');
+ }
+ searchActive=null;
+ if(mirrored){
+  const {field,old}=mirrored;mirrored=null;
+  if(field.isConnected){
+   field.value=old;
+   field.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+ }
+}
+function selectIndex(index){
+ const {input,box,items}=searchActive;
+ searchActive.index=index;
+ Array.from(box.children).forEach((el,i)=>el.setAttribute('aria-selected',String(index===i)));
+ if(index>=0){
+  input.setAttribute('aria-activedescendant',box.children[index].id);
+  box.children[index].scrollIntoView({block:'nearest'});
+ }else input.removeAttribute('aria-activedescendant');
+}
+function choose(item){
+ const route=item.route;
+ closeSearch();$('#quick').hidden=true;
+ // A full document navigation destroys SoundCloud's player. Keep a live
+ // likes list mounted when its buttons are needed for the next skip.
+ const openSeparate=()=>window.open(route,'_blank','noopener,noreferrer');
+ if(likedSource&&path()==='/you/likes'&&(!songLink()||relative(songLink())===likedSource)){
+  openSeparate();
+  return;
+ }
+ // Let SoundCloud's delegated link handler route within the current page.
+ // If no router claims the click, cancel the browser's full navigation.
+ const link=document.createElement('a');
+ link.href=route;
+ link.hidden=true;
+ (mounted||document.body).append(link);
+ function preventReload(event){
+  if(event.target!==link||event.defaultPrevented)return;
+  event.preventDefault();
+  openSeparate();
+ }
+ window.addEventListener('click',preventReload);
+ try{link.click()}finally{
+  window.removeEventListener('click',preventReload);
+  link.remove();
+ }
+}
+function showSuggestions(){
+ if(!searchActive)return;
+ const {input,box}=searchActive;
+ const query=tidy(input.value),term=fold(query);
+ if(!term){closeSearch();return}
+ const last=searchActive.items[searchActive.index]?.route;
+ const items=[],seen=new Set();
+ function offer(label,route,type){
+  if(!label||!route||seen.has(route)||items.length>=5)return;
+  items.push({label,route,type});seen.add(route);
+ }
+ const words=term.split(' ');
+ const matches=s=>words.every(w=>fold(s).includes(w));
+ for(const container of all(resultsSelector)){
+  for(const candidate of all('a[href],[role="option"],.searchAutocomplete__item,.searchSuggestions__item',container)){
+   const a=candidate.closest('a')||q('a',candidate),label=textOf(a||candidate),route=relative(a);
+   if(a&&!route)continue;
+   if(!matches(label+' '+route))continue;
+   if(isArtist(route)||isTrack(route))offer(label,route,isArtist(route)?'Артист':'Трек');
+   else if(label&&label.length<88)offer(label,'/search?q='+encodeURIComponent(label),'Поиск');
+  }
+ }
+ for(const node of all(loaded)){
+  if(items.length>=5)break;
+  const a=node.closest('a')||q('a',node),label=textOf(node),route=relative(a);
+  if(matches(label+' '+route)&&(isArtist(route)||isTrack(route)))offer(label,route,isArtist(route)?'Артист':'Трек');
+ }
+ const encoded=encodeURIComponent(query);
+ items.push({label:query,route:'/search/sounds?q='+encoded,type:'Треки'},{label:query,route:'/search/people?q='+encoded,type:'Артисты'});
+ searchActive.items=items;
+ box.replaceChildren();
+ for(const [index,item] of items.entries()){
+  const row=document.createElement('div'),name=document.createElement('span'),type=document.createElement('small');
+  row.role='option';row.id=box.id+'-'+index;
+  row.innerHTML=icon(item.type.startsWith('Артист')?'user':item.type.startsWith('Трек')?'music':'search');
+  name.textContent=item.label;type.textContent=item.type;row.append(name,type);
+  row.onpointerdown=e=>e.preventDefault();
+  row.onclick=()=>choose(item);box.append(row)
+ }
+ box.hidden=false;input.setAttribute('aria-expanded','true');
+ selectIndex(items.findIndex(i=>i.route===last));
+}
+for(const form of [$('#lookup'),$('#quick')]){
+ const input=q('input',form),box=q('.results',form);
+ function suggest(){
+  closeSearch();
+  if(!tidy(input.value))return;
+  searchActive={input,box,items:[],index:-1};
+  showSuggestions();
+  if(input.value.trim().length>=2){
+   searchTimer=setTimeout(()=>{
+    searchWatcher.observe(document.body,{childList:true,subtree:true,characterData:true});
+    mirror(input.value.trim());showSuggestions()
+   },240);
+  }
+ }
+ input.addEventListener('input',suggest);
+ input.addEventListener('focus',suggest);
+ input.addEventListener('blur',()=>{if(searchActive?.input===input)closeSearch()});
+ for(const name of ['keyup','keypress'])form.addEventListener(name,e=>e.stopPropagation());
+ form.addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.isComposing)return;
+  if(e.key==='Escape'){
+   e.preventDefault();closeSearch();$('#quick').hidden=true;input.blur();return
+  }
+  if(!searchActive||searchActive.input!==input)return;
+  const {index,items}=searchActive;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();const count=items.length;
+   selectIndex(e.key==='ArrowDown'?(index+1)%count:index<1?count-1:index-1)
+  }else if(e.key==='Enter'&&index>=0){
+   e.preventDefault();choose(items[index])
+  }
+ });
+ form.onsubmit=e=>{
+  e.preventDefault();const term=tidy(input.value);
+  if(term)choose({route:'/search?q='+encodeURIComponent(term)})
+ };
+}
+$('#find').onclick=()=>{
+ closeProfile();
+ if(!$('.home').hidden){$('#lookup input').focus();return}
+ $('#quick').hidden=!$('#quick').hidden;
+ if(!$('#quick').hidden)$('#quick input').focus();
+};
+
+
+// Keep SoundCloud's actual play/like buttons and the lazy-loading sentinel in place.
+const tileSelector='.soundBadge,.playableTile,.trackItem,.sound,.compactTrackListItem,[data-testid="track-card"]';
+const omit='.l-sidebar,.playControls,.queue,.sidebarModule,.relatedSounds,.mixedSelectionModule,.userSuggestions,.sound__comments,.relatedTracks,.discoverModule,.collectionSidebar,.recommendations';
+let likesDelay;
+const likesObserver=new MutationObserver(changes=>{
+ if(likesDelay||!changes.some(m=>m.addedNodes.length||m.removedNodes.length))return;
+ likesDelay=setTimeout(()=>{likesDelay=0;decorateLikes()},110)
+});
+function decorateLikes(){
+ if(!mounted||!root.classList.contains('owt-likes'))return;
+ const groups=new Map();
+ for(const card of all(tileSelector,mounted)){
+  if(card.closest(omit)||card.parentElement.closest(tileSelector))continue;
+  const container=card.closest('li,.soundBadgeList__item,.playableTileList__item,.soundList__item,.trackList__item')||card;
+  const group=container.parentElement;
+  if(!group||group===mounted||group.matches('#app,main,.l-container'))continue;
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push(container);
+ }
+ for(const [group,entries] of groups){
+  if(!group.matches('ul,ol,.soundBadgeList,.playableTileList,.trackList,.soundList,.lazyLoadingList__list')&&entries.length<2)continue;
+  const compact=!!group.querySelector('.trackItem,.sound,.compactTrackListItem');
+  group.dataset.owtList=compact?'rows':'tiles';
+  for(const entry of entries)entry.dataset.owtEntry='';
+ }
+}
+// Follow the displayed likes only after playback was started in this list.
+const likedPlay='.sc-button-play,.playButton,.trackItem__playButton,.compactTrackListItem__playButton,button[aria-label^="Play " i],button[aria-label^="Воспроизвести" i]';
+function likedPath(entry){
+ return all('a[href]',entry).map(relative).find(isTrack);
+}
+let likedSource='';
+function handleLikedSkip(event){
+ if(path()!=='/you/likes'||!mounted||!(event.target instanceof Element))return;
+ const target=event.target;
+ const entry=target.closest('[data-owt-entry]');
+ if(entry&&target.closest(likedPlay)){
+  likedSource=likedPath(entry)||'';
+  return;
+ }
+ if(!likedSource||!target.closest('.playControls__next,.skipControl__next'))return;
+ const current=relative(songLink());
+ if(current!==likedSource)return;
+ const entries=all('[data-owt-entry]',mounted);
+ const active=entries.find(item=>likedPath(item)===current);
+ if(!active)return;
+ const list=active.closest('[data-owt-list]');
+ for(let item=active.nextElementSibling;item;item=item.nextElementSibling){
+  if(!item.hasAttribute('data-owt-entry')||!item.getClientRects().length||item.closest('[data-owt-list]')!==list)continue;
+  const route=likedPath(item);
+  if(!route||route===current)continue;
+  const play=q(likedPlay,item);
+  if(!play||play.closest(':disabled,[aria-disabled=true],.sc-button-disabled'))continue;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  play.click();
+  return;
+ }
+}
+function stopLikes(){
+ likedSource='';
+ window.removeEventListener('click',handleLikedSkip,true);
+ clearTimeout(likesDelay);likesDelay=0;likesObserver.disconnect();
+ root.classList.remove('owt-likes');
+ for(const el of all('[data-owt-list],[data-owt-entry]')){
+  el.removeAttribute('data-owt-list');el.removeAttribute('data-owt-entry')
+ }
+}
+
+
+__LISTENING__
+__COVER__
+__DOCK__
+__SETTINGS__
+__WEAVE__
+const refreshKnot=wireKnot($('#knot'));
+
+function refresh(){
+ if(!chrome.runtime?.id){detach();on.remove();clearInterval(timer);return}
+ const node=document.querySelector('#content')||document.querySelector('main')||document.querySelector('.l-content');
+ if(!enabled||!node||/^\/(settings|upload|messages|notifications|signout|signin|connect|checkout|subscriptions|terms|pages)(\/|$)/.test(path())){
+  if(host.isConnected||mounted)detach();
+  return
+ }
+ if(host.isConnected&&node===mounted&&location.href===lastRoute)return;
+ if(panel.open)panel.close();
+ if(settings.open)settings.close();
+ if(enlarged.open)enlarged.close();
+ closeSearch();closeProfile();stopLikes();
+ const home=path()==='/discover'||(path()==='/'&&!!document.querySelector('.playControls,.userNav__username'));
+ const liked=path()==='/you/likes';
+ host.toggleAttribute('data-home',home);
+
+ $('.home').hidden=!home;
+ $('.favorites').hidden=!liked;
+ $('#quick').hidden=true;
+ $('#find').hidden=home;
+ for(const [id,selected] of [['main',home],['liked',liked]]){
+  if(selected)$('#'+id).setAttribute('aria-current','page');
+  else $('#'+id).removeAttribute('aria-current');
+ }
+ if(node!==host.parentNode)node.prepend(host);
+ mounted=node;lastRoute=location.href;
+ root.classList.add('priboy');applyPrefs();
+ if(liked){
+  root.classList.add('owt-likes');
+  window.addEventListener('click',handleLikedSkip,true);
+  decorateLikes();likesObserver.observe(node,{subtree:true,childList:true})
+ }
+}
+function detach(){
+ clearDockArt();
+ if(panel.open)panel.close();
+ if(settings.open)settings.close();
+ if(enlarged.open)enlarged.close();
+ clearPalette();
+ restoreTabIcon();stopListening();
+ closeSearch();closeProfile();stopLikes();
+ root.classList.remove('priboy');
+ host.remove();refreshKnot();mounted=null;lastRoute='';
+}
+function mode(value){
+ enabled=value;on.hidden=enabled;
+ if(enabled){refresh();pruneOldDays()}else detach();
+}
+$('#off').onclick=()=>{mode(false);chrome.storage.local.set({priboyEnabled:false})};
+on.onclick=()=>{mode(true);chrome.storage.local.set({priboyEnabled:true})};
+chrome.storage.onChanged?.addListener((changes,area)=>{
+ if(area!=='local')return;
+ if(changes.priboyEnabled)mode(changes.priboyEnabled.newValue!==false);
+ syncPrefs(changes);
+
+});
+let timer;
+chrome.storage.local.get(['priboyEnabled',...Object.values(prefKeys)]).then(saved=>{
+ for(const [name,key] of Object.entries(prefKeys))prefs[name]=validate(name,saved[key]);
+ mode(saved.priboyEnabled!==false);
+ timer=setInterval(()=>{refresh();if(enabled&&host.isConnected){samplePlayer();updateCover();syncDock()}},350);
+ window.addEventListener('popstate',()=>requestAnimationFrame(refresh));
+});
+})();
