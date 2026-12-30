@@ -1,0 +1,21 @@
+footer .legal.wrap,.contents{display:flex;flex-wrap:wrap;gap:.25rem 1.65rem;align-items:center;font-size:.92rem;color:#c3c3c3}
+footer .legal.wrap{padding:1.15rem 0 2rem;border-top:1px solid var(--line)}
+.legal strong{color:white;margin-right:auto}
+.legal a,.contents a{display:inline-flex;align-items:center;min-height:44px}
+.legal a:hover,.docs a:hover{color:var(--orange)}
+.docs p a{color:#ff985e;text-decoration:underline;text-underline-offset:.2em}
+.docs{width:min(89%,46rem);margin:auto;padding:3rem 0 6rem;overflow-wrap:anywhere}
+.docs h1{font-size:clamp(2rem,8vw,4rem);white-space:normal;margin:3rem 0 .8rem}
+.docs h2{font-size:clamp(1.45rem,6vw,2.4rem)}
+.docs h3{margin:1.8rem 0 .75rem;letter-spacing:-.02em;line-height:1.3}
+.docs p{color:#ccc;line-height:1.75;margin:1rem 0}
+.docs h1+p{font-size:.9rem;color:var(--sub)}
+.docs section{border-top:1px solid var(--line);padding:2.5rem 0}
+.docs .contents{margin:2rem 0 1.25rem}
+.docs code{color:white}
+@media(max-width:800px){
+ .legal strong{width:100%}
+ footer .legal.wrap,.docs .contents{display:grid;justify-items:start;gap:0}
+ .docs{padding-top:2rem}
+}
+.docs h1+p{text-wrap:balance}
