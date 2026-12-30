@@ -2,7 +2,7 @@
 
 Расширение для Chrome, Brave и Edge на компьютере. Меняй оформление SoundCloud, управляй треками прямо с обложки и смотри, что слушаешь чаще всего.
 
-[Сайт и демо](https://onewayticket.site/#demo) · [Что нового](https://onewayticket.site/#updates) · [Скачать 4.9.8 (ZIP, 37 КБ)](https://onewayticket.site/onewayticket-4.9.8.zip)
+[Что нового](#что-нового-в-498)
 
 ![Главное меню onewayticket с анимированной фигурой](website/screens/home.png)
 
@@ -28,11 +28,5 @@
 ## Данные
 
 Настройки и статистика прослушиваний хранятся в браузере. В настройках можно отключить статистику, а в разделе «Статистика» очистить историю. Поисковые запросы обрабатывает SoundCloud. [Подробнее о данных сайта и расширения](https://onewayticket.site/docs#privacy).
-
-## Исходники
-
-- **extension/** — готовое расширение Manifest V3.
-- **src/** — исходники. Запусти команду `python src/build.py` из корня репозитория, чтобы обновить sfera.js и theme.css.
-- **website/** — публичная часть сайта. Для локального просмотра запусти `python -m http.server 8000 --bind 127.0.0.1 --directory website` и открой [localhost](http://127.0.0.1:8000/).
 
 onewayticket — независимый проект для SoundCloud.
