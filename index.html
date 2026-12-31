@@ -9,10 +9,10 @@
   <link rel="icon" href="icon.png">
   <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="site.css?v=4.10.2-1">
   <link rel="stylesheet" href="privacy.css">
   <script defer src="figures.js"></script>
-  <script defer src="site.js?v=4.10.2"></script>
+  <script defer src="site.js?v=4.10.2-1"></script>
   <script defer src="demo.js?v=4.10.2"></script>
 </head>
 <body id="top">
@@ -25,9 +25,12 @@
 <a href="#main" class="skip">К содержанию</a>
 <header><div class="wrap bar">
   <a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg>onewayticket</a>
-  <a class="code-link" href="https://github.com/homychokk/onewayticket" target="_blank" rel="noopener noreferrer" aria-label="Код на GitHub (откроется в новой вкладке)">
+  <a class="bar-link code-link" href="https://github.com/homychokk/onewayticket" target="_blank" rel="noopener noreferrer" aria-label="Код на GitHub (откроется в новой вкладке)">
     <span><span class="code-label">Код на </span>GitHub</span>
     <svg aria-hidden="true"><use href="#out"/></svg>
+  </a>
+  <a class="bar-link" href="https://www.twitch.tv/badman1331" target="_blank" rel="noopener noreferrer" aria-label="Спонсор — badman1331 на Twitch (откроется в новой вкладке)">
+    Спонсор <svg aria-hidden="true"><use href="#out"/></svg>
   </a>
   <button class="menu" aria-controls="links" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
   <nav id="links" aria-label="Разделы сайта">
@@ -97,7 +100,7 @@
     </div>
     <ul class="changes">
       <li>На обложке появилась кнопка текста песни. Нажми её ещё раз, чтобы вернуться к обычному виду.</li>
-      <li>На экране видны три строки. Текущая плавно поднимается в центр и выделяется по времени трека. При перемотке текст сразу переходит к нужному месту.</li>
+      <li><strong>Функция «Живой текст» ещё в разработке. Возможны ошибки.</strong> На экране видны три строки. Текущая плавно поднимается в центр и выделяется по времени трека. При перемотке текст сразу переходит к нужному месту.</li>
       <li>В меню «⋯» под обложкой можно выбрать другую версию текста или сдвинуть строки на 0,2 секунды за нажатие.</li>
       <li>Если для трека нет подходящих отметок времени в LRCLIB, можно читать текст Genius с ручной прокруткой.</li>
       <li>В нижнем плеере выровняли сердечко и кнопку очереди. Между ними стало больше места.</li>
