@@ -13,6 +13,7 @@ on.hidden=true;
 document.body.append(on);
 
 const paths={
+ lyrics:'M6 4H18Q21 4 21 7V14Q21 17 18 17H11L6 21V17Q3 17 3 14V7Q3 4 6 4ZM7.5 9H16.5M7.5 12.5H14',
  expand:'M4 14V20H10M4 20L11 13M14 4H20V10M20 4L13 11',
  share:'M8 11L16 6M8 13L16 18M8 12A3 3 0 1 1 2 12A3 3 0 1 1 8 12M22 5A3 3 0 1 1 16 5A3 3 0 1 1 22 5M22 19A3 3 0 1 1 16 19A3 3 0 1 1 22 19',
  dots:'M12 4v1M12 11.5v1M12 19v1',
@@ -101,8 +102,8 @@ function wireKnot(button){
   cancelAnimationFrame(frame);
   button.title=prefs.motion?'Остановить анимацию':'Включить анимацию';
   button.setAttribute('aria-label',button.title);
-  if((prefs.view==='cover'||!host.hasAttribute('data-home')||!canvas.isConnected)&&canvas.width>1)canvas.width=canvas.height=1;
-  if(prefs.view==='cover'||!canvas.isConnected||document.hidden||enlarged.open||$('#listening')?.open)return;
+  if((prefs.view!=='figure'||!host.hasAttribute('data-home')||!canvas.isConnected)&&canvas.width>1)canvas.width=canvas.height=1;
+  if(prefs.view!=='figure'||!canvas.isConnected||document.hidden||enlarged.open||$('#listening')?.open)return;
   if(settings.open){
    for(const option of choices){
     const mini=option.querySelector('canvas').getContext('2d');
@@ -156,7 +157,7 @@ function navigate(route){
 }
 shadow.addEventListener('click',e=>{
  const a=e.target.closest('a');
- if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;
+ if(!a||a.target==='_blank'||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;
  if(panel.open)panel.close();
  e.preventDefault();navigate(a.getAttribute('href'));
 });
@@ -390,7 +391,7 @@ for(const form of [$('#lookup'),$('#quick')]){
 }
 $('#find').onclick=()=>{
  closeProfile();
- if(!$('.home').hidden){$('#lookup input').focus();return}
+ if(!$('.home').hidden&&prefs.view!=='lyrics'){$('#lookup input').focus();return}
  $('#quick').hidden=!$('#quick').hidden;
  if(!$('#quick').hidden)$('#quick input').focus();
 };
@@ -468,6 +469,7 @@ function stopLikes(){
 
 __LISTENING__
 __COVER__
+__LYRICS__
 __DOCK__
 __SETTINGS__
 __WEAVE__
@@ -492,7 +494,7 @@ function refresh(){
  $('.home').hidden=!home;
  $('.favorites').hidden=!liked;
  $('#quick').hidden=true;
- $('#find').hidden=home;
+ if(!home)resetLyrics();
  for(const [id,selected] of [['main',home],['liked',liked]]){
   if(selected)$('#'+id).setAttribute('aria-current','page');
   else $('#'+id).removeAttribute('aria-current');
@@ -507,6 +509,7 @@ function refresh(){
  }
 }
 function detach(){
+ resetLyrics();
  clearDockArt();
  if(panel.open)panel.close();
  if(settings.open)settings.close();

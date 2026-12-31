@@ -1,0 +1,144 @@
+const lyrics=document.createElement('section');
+lyrics.id='lyrics';lyrics.hidden=true;lyrics.setAttribute('aria-label','Текст песни');
+lyrics.innerHTML='<header><h2>Текст песни</h2><a id="genius-link" hidden target="_blank" rel="noopener noreferrer" href="https://genius.com/">Genius ↗</a></header>'+
+ '<div class="lyric-area"><div id="lyrics-state" role="status"></div><div id="lyrics-frame"></div>'+
+ '<div id="timed-lyrics" hidden><div id="lyric-window"><p></p><p id="lyric-now" aria-current="true"></p><p></p></div></div></div>'+
+ '<div id="lyrics-options" hidden><form id="genius-search"><input type="search" aria-label="Поиск текста песни" placeholder="Исполнитель и трек" maxlength="128" required><button aria-label="Найти">'+icon('search')+'</button><button id="lyrics-close" type="button" aria-label="Закрыть">'+icon('close')+'</button></form><div id="lyrics-results"></div></div>';
+$('.home').append(lyrics);
+$('#track-options').insertAdjacentHTML('beforeend',
+ '<button id="lyrics-change" hidden aria-expanded="false" aria-controls="lyrics-options">Поиск текста</button>'+
+ '<div id="line-controls" hidden role="group" aria-label="Подстройка текста"><button id="line-earlier" title="Показывать на 0,2 с раньше" aria-label="На 0,2 секунды раньше">−</button>'+
+ '<button id="line-offset">0,0 с</button><button id="line-later" title="Показывать на 0,2 с позже" aria-label="На 0,2 секунды позже">+</button></div>');
+const lyricState=$('#lyrics-state'), lyricFrame=$('#lyrics-frame'), lyricOptions=$('#lyrics-options');
+const lyricQuery=$('#genius-search input'), lyricLink=$('#genius-link');
+let lyricKey='',lyricRevision=0,lyricTimer,lyricTimeout,lyricEmbed,lyricHits=[],lyricChoice=0;
+__TIMED__
+function chooseLyrics(open,focus=true){
+ lyricOptions.hidden=!open;
+ $('#lyrics-change').setAttribute('aria-expanded',String(open));
+ if(open&&focus){lyricQuery.focus();lyricQuery.select()}
+}
+function clearEmbed(){
+ stopTimed();
+ lyricLink.hidden=true;
+ clearTimeout(lyricTimeout);
+ lyricEmbed=null;lyricFrame.replaceChildren();
+}
+function lyricMessage(msg){
+ lyricState.textContent=msg;lyricState.hidden=!msg;
+}
+function resetLyrics(){
+ lyricRevision++;clearTimeout(lyricTimer);clearEmbed();
+ lyricKey='';lyricHits=[];lyricChoice=0;lyricQuery.value='';
+ chooseLyrics(false);$('#lyrics-results').replaceChildren();lyricLink.href='https://genius.com/';
+ lyricMessage('Включи трек, чтобы увидеть текст песни.');
+}
+function widgetError(){
+ clearEmbed();lyricLink.hidden=false;lyricMessage('Текст не загрузился. Открой трек на Genius или воспользуйся поиском в меню «Ещё».');
+}
+window.addEventListener('message',e=>{
+ if(!lyricEmbed||e.source!==lyricEmbed.contentWindow||e.data?.type!=='owt-genius-loaded')return;
+ clearTimeout(lyricTimeout);
+ if(e.data.ok!==true){widgetError();return}
+ lyricEmbed.hidden=false;lyricMessage('');
+});
+function showSong(song){
+ clearEmbed();chooseLyrics(false);
+ lyricChoice=song.id;
+ if(song.lines){startTimed(song);return}
+ lyricLink.href=song.url;lyricLink.hidden=false;
+ lyricMessage('Загружаем текст…');
+ const frame=document.createElement('iframe');
+ frame.title=song.artist+' — '+song.title+' · Genius';
+ frame.referrerPolicy='no-referrer';
+ frame.hidden=true;
+ frame.src=chrome.runtime.getURL('lyrics.html')+'#'+song.id;
+ lyricEmbed=frame;
+ lyricFrame.append(frame);
+ lyricTimeout=setTimeout(widgetError,12000);
+}
+function displayHits(){
+ const list=$('#lyrics-results');
+ list.replaceChildren();
+ for(const song of lyricHits){
+  const btn=document.createElement('button');
+  const seconds=Math.round(song.seconds||0);
+  btn.textContent=song.artist+' — '+song.title+(song.lines?' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):' · Genius');
+  if(song.id===lyricChoice)btn.setAttribute('aria-current','true');
+  btn.onclick=()=>{showSong(song);$('#track-more').focus({preventScroll:true});displayHits()};
+  list.append(btn);
+ }
+}
+function lyricWords(s){
+ return s.toLowerCase().replace(/ё/g,'е').replace(/\s*[\[(](?:prod\.?|official|lyrics|audio|visualizer|feat\.?|ft\.?|remaster)[^\])]*[\])]/gi,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function lyricsRank(song,title,artist){
+ const t=lyricWords(song.title),a=lyricWords(song.artist),raw=lyricWords(title),by=lyricWords(artist);
+ if(!t||!raw)return 0;
+ const name=raw===t?6:(' '+raw+' ').includes(' '+t+' ')?4:0;
+ if(!name)return 0;
+ return name+(a&&by&&(a===by||by.includes(a)||a.includes(by)||raw.includes(a))?3:0);
+}
+async function searchLyrics(term,title,artist,manual=false){
+ const revision=++lyricRevision;
+ clearTimeout(lyricTimer);clearEmbed();chooseLyrics(false);
+ lyricChoice=0;lyricHits=[];displayHits();
+ lyricLink.href='https://genius.com/search?q='+encodeURIComponent(term);
+ lyricMessage('Ищем текст с таймингом…');
+ try{
+  const request=type=>chrome.runtime.sendMessage({type,term}).then(r=>r?.songs).catch(()=>null);
+  const current=()=>revision===lyricRevision&&host.isConnected;
+  const genius=request('genius-search');
+  const timed=await request('lrc-search');
+  if(!current())return;
+  const total=trackSeconds();
+  const delta=s=>Number.isFinite(total)&&total>0?Math.abs(s.seconds-total):0;
+  const rank=s=>lyricsRank(s,title,artist);
+  const matches=s=>manual||rank(s)>=(artist?7:6);
+  const synced=(timed||[]).filter(s=>s.lrc)
+   .sort((a,b)=>rank(b)-rank(a)||delta(a)-delta(b))
+   .map(s=>({...s,lines:parseLines(s.lrc)})).filter(s=>s.lines.length);
+  const best=synced.find(s=>matches(s)&&delta(s)<=3);
+  lyricHits=synced.slice(0,6);
+  if(best){
+   if(!lyricHits.includes(best))lyricHits.unshift(best);
+   showSong(best);displayHits();
+  }
+  const plain=await genius;
+  if(!current())return;
+  if(plain){
+   if(!manual)plain.sort((a,b)=>rank(b)-rank(a));
+   lyricHits.push(...plain);
+  }
+  if(!lyricHits.length){
+   if(!plain)throw Error('Search failed');
+   lyricLink.hidden=false;lyricMessage('Текст не найден. Открой «Ещё» под обложкой и выбери «Поиск текста».');return
+  }
+  if(!lyricChoice){
+   if(plain?.length&&matches(plain[0]))showSong(plain[0]);
+   else {lyricMessage('Проверь совпадение. Выбери подходящий трек в списке.');chooseLyrics(true,false)}
+  }
+  displayHits();
+ }catch{
+  if(lyricRevision===revision){lyricLink.hidden=false;lyricMessage('Нет ответа от сервиса текстов. Попробуй повторить поиск.')}
+ }
+}
+function syncLyrics(title,artist,route){
+ const key=JSON.stringify([route,title,artist]);
+ if(key===lyricKey)return;
+ resetLyrics();lyricKey=key;
+ if(!title)return;
+ const term=tidy((artist&&!title.toLowerCase().includes(artist.toLowerCase())?artist+' ':'')+title);
+ lyricQuery.value=term;
+ lyricMessage('Ищем текст с таймингом…');
+ lyricTimer=setTimeout(()=>searchLyrics(term,title,artist),550);
+}
+$('#lyrics-change').onclick=()=>{closeOptions();chooseLyrics(true)};
+$('#lyrics-close').onclick=()=>{chooseLyrics(false);$('#track-more').focus({preventScroll:true})};
+$('#genius-search').onsubmit=e=>{
+ e.preventDefault();const term=tidy(lyricQuery.value);if(term)searchLyrics(term,'','',true);
+};
+for(const type of ['keyup','keydown','keypress'])lyricOptions.addEventListener(type,e=>{
+ e.stopPropagation();
+ if(type==='keydown'&&e.key==='Escape'){e.preventDefault();$('#lyrics-close').click()}
+});

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "onewayticket",
-  "version": "4.9.8",
+  "version": "4.10.2",
   "description": "Настраиваемые темы и анимации SoundCloud, живой логотип, «Мои любимые» и локальная статистика прослушиваний.",
   "icons": {
     "128": "icon.png"
@@ -22,5 +22,31 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "host_permissions": [
+    "https://genius.com/*",
+    "https://lrclib.net/*"
+  ],
+  "background": {
+    "service_worker": "genius.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "lyrics.html",
+        "embed.js"
+      ],
+      "matches": [
+        "https://soundcloud.com/*"
+      ]
+    }
+  ],
+  "sandbox": {
+    "pages": [
+      "lyrics.html"
+    ]
+  },
+  "content_security_policy": {
+    "sandbox": "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'self' https://genius.com/songs/ https://assets.genius.com/javascripts/compiled/; style-src 'unsafe-inline' https://assets.genius.com; img-src https://*.genius.com https://genius.com data:; font-src https://assets.genius.com; frame-src https://genius.com/songs/; connect-src https://genius.com; object-src 'none'; base-uri 'none';"
+  }
 }

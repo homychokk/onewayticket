@@ -1,12 +1,22 @@
 const cover=document.createElement('section');
 cover.id='cover';cover.hidden=true;cover.setAttribute('aria-label','Текущий трек');
-cover.innerHTML='<div class="sleeve">'+icon('music')+'<img alt="" hidden><div class="transport">'+
+cover.innerHTML='<div class="sleeve">'+icon('music')+'<img alt="" hidden>'+
+ '<button id="toggle-lyrics" type="button" aria-controls="lyrics" aria-describedby="genius-hint">'+icon('lyrics')+'</button>'+
+ '<div class="transport">'+
  '<button id="back-track" aria-label="Предыдущий трек" title="Предыдущий трек">'+icon('prev')+'</button>'+
  '<button id="toggle-track" aria-label="Воспроизвести">'+icon('resume')+'</button>'+
  '<button id="next-track" aria-label="Следующий трек" title="Следующий трек">'+icon('next')+'</button></div></div>'+
  '<div class="caption" aria-live="polite"><strong></strong><span></span></div>';
 $('.visual').append(cover);
 const sleeve=q('.sleeve',cover);
+const lyricsToggle=$('#toggle-lyrics');
+lyricsToggle.onclick=()=>{
+ const opening=prefs.view!=='lyrics';
+ savePrefs({view:opening?'lyrics':'cover'});
+ if(matchMedia('(max-width:770px)').matches){
+  (opening?$('#lyrics'):sleeve).scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'instant':'smooth'});
+ }
+};
 let hideControls;
 function showControls(timed){
  clearTimeout(hideControls);
@@ -112,6 +122,7 @@ function updateCover(){
   const node=q(sel,cover);
   if(node.textContent!==value){node.textContent=value;node.title=value}
  }
+ if(prefs.view==='lyrics')syncLyrics(label(title),label(by),relative(songLink()));
  const url=player?artSource(player):'';
  if(url!==source){
   source=url;small=url;artwork.hidden=true;

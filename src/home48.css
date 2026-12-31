@@ -116,6 +116,13 @@
 }
 
 .sleeve.show-controls .transport,.sleeve:has(button:focus-visible) .transport{opacity:1;pointer-events:auto}
+#toggle-lyrics{position:absolute;top:14px;right:14px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#000a;color:white;box-shadow:0 2px 10px #0002;opacity:0;pointer-events:none}
+#toggle-lyrics svg{width:23px;height:23px}
+.sleeve.show-controls #toggle-lyrics,.sleeve:has(button:focus-visible) #toggle-lyrics{opacity:1;pointer-events:auto}
+#toggle-lyrics:hover{background:#121212eb}
+#toggle-lyrics[aria-pressed=true]{background:var(--white);color:#101010}
+@media(hover:none),(pointer:coarse){#toggle-lyrics{opacity:1;pointer-events:auto;width:44px;height:44px}}
+@media(prefers-reduced-motion:no-preference){#toggle-lyrics{transition:opacity .16s,background .16s,color .16s}}
 :host([data-home][data-mono]){--ice:#fff}
 :host([data-home][data-mono]) .tabs a[aria-current]{color:white;background:radial-gradient(ellipse at bottom,#ffffff12,transparent 75%)}
 :host([data-home][data-mono]) .tabs a[aria-current]::after{background:var(--ice);box-shadow:0 0 12px #ffffff80}
@@ -133,3 +140,51 @@
 :host(:not([data-home])){--ice:color-mix(in srgb,var(--white) 74%,#0aceff)}
 :host([data-mono]){--ice:white}
 #cover #track-like{align-self:center;margin-inline:6px 4px;display:grid;place-items:center}
+
+/* Lyrics shares the live cover and its controls with the regular player. */
+#genius-hint{margin:10px 0 0;color:#bdbdbd;font:13px/1.5 "Segoe UI",sans-serif}
+#prefs .motion-head{gap:8px;flex-wrap:wrap}
+:host([data-home][data-lyrics]) .shell:has(#cover:not([hidden])){max-width:1160px}
+:host([data-lyrics]) .home:has(#cover:not([hidden])){grid-template-columns:minmax(0, .94fr) minmax(0,1.06fr);gap:clamp(28px,5vw,76px);padding:30px 2% 46px;align-items:center}
+:host([data-lyrics]) .home:has(#cover:not([hidden])) #cover{max-width:min(100%,clamp(320px,calc(100dvh - 322px),485px))}
+:host([data-home][data-lyrics]) #weave{opacity:.28;mask-image:linear-gradient(to right,#000 22%,#0004 52%,#0004 90%,#000a)}
+#lyrics{position:relative;min-width:0;width:100%;height:clamp(362px,calc(100dvh - 285px),518px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:18px}
+#lyrics header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lyrics h2{display:block;margin:0;font:700 clamp(24px,2.4vw,36px)/1.2 "Segoe UI",sans-serif;letter-spacing:-.03em}
+#lyrics h2::after{content:"_";color:var(--white)}
+#genius-link{color:#ffff78;font-size:15px;font-weight:650;padding:9px 0 9px 8px}
+#genius-link:hover{text-decoration:underline}
+.lyric-area{min-height:0;position:relative}
+#lyrics-state{color:#ccc;line-height:1.55;font-size:17px;padding:24px 12px 0 0;border-top:1px solid #ffffff24}
+#lyrics-frame{position:absolute;inset:0;margin:auto;height:min(100%,224px)}
+#lyrics-frame:empty{display:none}
+#lyrics-frame iframe{width:100%;height:100%;border:0;display:block}
+#timed-lyrics{height:100%;position:relative;display:grid;align-items:center;container-type:inline-size}
+@media(min-width:771px){#timed-lyrics{padding-bottom:clamp(36px,7dvh,60px)}}
+#lyric-window{position:relative;display:grid;grid-template-rows:1fr auto 1fr;gap:clamp(12px,4cqw,22px);height:100%;min-height:0;align-items:start;overflow:hidden}
+#lyric-window p,#lyric-window .departing{margin:0;color:#979797;font:600 clamp(17px,4.4cqw,23px)/1.28 "Segoe UI",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transform-origin:left center}
+#lyric-window .departing{position:absolute;left:0;width:100%;pointer-events:none}
+#lyric-window p:first-child{align-self:end}
+#lyric-window #lyric-now{color:var(--white);font-size:clamp(24px,6.6cqw,36px);font-weight:750;line-height:1.19;letter-spacing:-.035em;text-wrap:balance;-webkit-line-clamp:4}
+#lyric-window #lyric-now.long{font-size:clamp(20px,5.4cqw,28px)}
+#lyric-window #lyric-now.extra-long{font-size:clamp(16px,4.2cqw,22px);-webkit-line-clamp:5}
+#lyric-window.instrumental #lyric-now{letter-spacing:.16em}
+#line-controls{display:flex;justify-content:center;align-items:center;gap:4px;border-top:1px solid #ffffff24;padding-top:6px;margin-top:4px}
+#line-controls button{display:grid;place-items:center;padding:0;width:auto;min-width:36px;height:36px;color:#ddd;border-radius:50%;background:#ffffff10;font:500 21px "Segoe UI",sans-serif}
+#line-controls #line-offset{min-width:70px;font-size:14px;font-variant-numeric:tabular-nums;background:none}
+#line-controls button:hover{color:var(--white);background:#ffffff26}
+#line-controls button:disabled{opacity:.35}
+#lyrics-options{position:absolute;inset:56px 0 auto;max-height:calc(100% - 56px);padding:12px;border:1px solid #ffffff38;background:var(--owt-bg);border-radius:12px;box-shadow:0 12px 45px #0009;display:flex;flex-direction:column;gap:6px}
+#genius-search{flex:none}
+#genius-search input{width:100%;min-width:0}
+#lyrics-results{overflow:auto;overscroll-behavior:contain}
+#lyrics-results:empty{display:none}
+#lyrics-results button{text-align:left;display:block;padding:11px 8px;width:100%;overflow-wrap:anywhere;border-radius:6px}
+#lyrics-results button:hover,#lyrics-results button[aria-current]{background:#ffffff16;color:var(--white)}
+@media(max-width:770px){
+ :host([data-lyrics]) .home:has(#cover:not([hidden])){padding:18px 0 125px;gap:26px;width:min(100%,485px);margin:auto}
+ :host([data-lyrics]) .home:has(#cover:not([hidden])) #cover{max-width:min(100%,365px)}
+ #lyrics{height:clamp(288px,34dvh,344px);gap:12px;scroll-margin-bottom:96px}
+ .sleeve{scroll-margin-bottom:96px}
+}
+@media(max-width:380px){#prefs .views button[data-view]{padding-inline:7px}}

@@ -55,9 +55,22 @@ html.priboy:has(#priboy-shell) .playControls__inner{z-index:1000!important}
  html.priboy:has(#priboy-shell[data-mono]) .playbackTimeline__progressBar::after{background:white;box-shadow:0 0 8px #fff6}
 }
 
+/* SoundCloud can nest either action inside a separate button wrapper. */
+html.priboy .playControls__elements .playbackSoundBadge__actions{
+ align-self:center!important;align-items:center!important;gap:6px!important;padding:0!important
+}
+html.priboy .playControls__elements .playbackSoundBadge__actions :is(
+ .sc-button-like,.playbackSoundBadge__like,.playbackSoundBadge__showQueue,.playControls__inlineQueueButton,.queueButton,
+ .playbackSoundBadge__showQueue button,.playbackSoundBadge__like button,
+ :has(> button:is(.sc-button-like,.playbackSoundBadge__showQueue,.queueButton))
+){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;
+ position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+ width:32px!important;height:32px!important;flex:0 0 32px!important;box-sizing:border-box!important;
+ margin:0!important;padding:0!important;line-height:1!important;vertical-align:middle!important;background-position:center!important
+}
 @media(min-width:850px){
- html.priboy .playControls__elements .playbackSoundBadge__actions{align-self:center!important;gap:8px!important;margin-left:10px!important}
- html.priboy .playbackSoundBadge__actions :is(.sc-button-like,.playbackSoundBadge__like){align-self:center!important;margin:0!important;top:auto!important;background-position:center!important}
+ html.priboy .playControls__elements .playbackSoundBadge__actions{gap:14px!important;margin-left:10px!important}
  html.priboy .playControls__volume .owt-measure{height:120px!important;display:block!important;visibility:hidden!important;transition:none!important}
  html.priboy .owt-measure .volume__sliderBackground{height:100px!important}
 }

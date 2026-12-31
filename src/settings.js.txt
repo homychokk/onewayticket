@@ -11,7 +11,7 @@ const prefs={...defaults};
 const prefKeys=Object.fromEntries(Object.keys(defaults).map(name=>[name,'owt'+name[0].toUpperCase()+name.slice(1)]));
 function validate(name,value){
  if(name==='background')return typeof value==='string'&&Object.hasOwn(backgrounds,value)?value:'weave';
- if(name==='view')return value==='figure'?'figure':'cover';
+ if(name==='view')return ['figure','lyrics'].includes(value)?value:'cover';
  if(name==='speed')return typeof value==='number'&&Number.isFinite(value)?Math.min(2,Math.max(.25,Math.round(value*4)/4)):1;
  if(name==='theme'||name==='figure')return typeof value==='string'&&Object.hasOwn(name==='theme'?palettes:figures,value)?value:defaults[name];
  return typeof value==='boolean'?value:defaults[name];
@@ -24,8 +24,9 @@ function switchRow(name,label){
 settings.innerHTML='<header><h2 id="prefs-title">Настройки</h2><button id="close-prefs" aria-label="Закрыть" autofocus>'+icon('close')+'</button></header>'+
  '<section><h3>Тема</h3><div class="themes" role="group" aria-label="Тема">'+
  Object.entries(palettes).map(([id,p])=>'<button data-theme="'+id+'" style="--sample:'+p.bg+';--tint:'+p.ink+'">'+icon('terminal')+p.name+'</button>').join('')+'</div></section>'+
- '<section><div class="motion-head"><h3>Главное меню</h3><div class="views" role="group" aria-label="Главное меню"><button data-view="figure">Фигура</button><button data-view="cover">Обложка</button></div></div></section>'+
- '<p id="cover-hint" hidden>На обложке можно переключать треки и ставить музыку на паузу. Кнопка «Поделиться» копирует ссылку на трек.</p>'+
+ '<section><div class="motion-head"><h3>Главное меню</h3><div class="views" role="group" aria-label="Главное меню"><button data-view="figure">Фигура</button><button data-view="cover">Обложка</button><button data-view="lyrics" aria-describedby="genius-hint">Текст</button></div></div></section>'+
+ '<p id="genius-hint">В режиме «Текст» название трека и исполнитель отправляются в LRCLIB и Genius. Поиск и подстройка времени доступны в меню «⋯» под обложкой.</p>'+
+ '<p id="cover-hint" hidden>Наведи курсор на обложку. Вверху справа появится кнопка текста песни, внизу — управление плеером.</p>'+
  '<section><div class="motion-head"><h3>Анимация</h3>'+switchRow('motion','Движение')+'</div>'+
  '<div id="figure-options" class="figures" role="group" aria-label="Фигура">'+
  Object.entries(figures).map(([id,name])=>'<button data-figure="'+id+'"><canvas width="144" height="144" aria-hidden="true"></canvas>'+name+'</button>').join('')+'</div>'+
@@ -56,9 +57,18 @@ function applyPrefs(){
  }
  for(const button of all('[data-background]',settings))button.setAttribute('aria-pressed',String(button.dataset.background===(prefs.weave?prefs.background:'plain')));
  for(const input of all('[data-option]',settings))input.checked=prefs[input.dataset.option];
- const showCover=prefs.view==='cover';
+ const showCover=prefs.view!=='figure', showLyrics=prefs.view==='lyrics';
+ host.toggleAttribute('data-lyrics',showLyrics);
+ lyricsToggle.setAttribute('aria-pressed',String(showLyrics));
+ lyricsToggle.title=showLyrics?'Скрыть текст песни':'Показать текст песни';
+ lyricsToggle.setAttribute('aria-label',lyricsToggle.title);
+ $('.home>div:first-child').hidden=showLyrics;
+ $('#lyrics').hidden=!showLyrics;
+ $('#lyrics-change').hidden=!showLyrics;
+ $('#find').hidden=!showLyrics&&host.hasAttribute('data-home');
+ if(!showLyrics){resetLyrics();if(host.hasAttribute('data-home'))$('#quick').hidden=true}
  $('#figure-options').hidden=showCover;
- $('#cover-hint').hidden=!showCover;
+ $('#cover-hint').hidden=prefs.view!=='cover';
  $('#knot').hidden=showCover;
  cover.hidden=!showCover;
  updateCover();syncDock();

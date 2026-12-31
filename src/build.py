@@ -6,6 +6,8 @@ js=js.replace('__LISTENING__',(base/'listening.js.txt').read_text(encoding='utf-
 js=js.replace('__FIGURES__',(base/'figures.js.txt').read_text(encoding='utf-8-sig'))
 js=js.replace('__SETTINGS__',(base/'settings.js.txt').read_text(encoding='utf-8-sig'))
 js=js.replace('__TAB_ICON__',base64.b64encode((base.parent/'extension/icon.png').read_bytes()).decode('ascii'))
+js=js.replace('__LYRICS__',(base/'lyrics.js.txt').read_text(encoding='utf-8-sig'))
+js=js.replace('__TIMED__',(base/'timed.js.txt').read_text(encoding='utf-8-sig'))
 js=js.replace('__COVER__',(base/'cover.js.txt').read_text(encoding='utf-8-sig'))
 js=js.replace('__WEAVE__',(base/'weave.js.txt').read_text(encoding='utf-8-sig'))
 js=js.replace('__DOCK__',(base/'dock.js.txt').read_text(encoding='utf-8-sig'))

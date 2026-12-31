@@ -99,6 +99,24 @@ function paintWeave(){
   }
   g.restore();
  }
+ // Local example only. No requests to lyric providers from the website.
+ const sampleLines=['Город медленно плывёт','Мы с тобой в одном ритме','До рассвета пара нот','Утро нас уже зовёт','Фонари дрожат в окне'];
+ function drawLyrics(){
+  const beat=elapsed/2500;
+  const step=Math.floor(beat), move=1-Math.pow(Math.min(1,(1-beat+step)*6),3);
+  g.save();
+  g.textBaseline='middle';
+  for(let i=-1;i<=2;i++){
+   const y=i-move;
+   const focus=Math.max(0,1-Math.abs(y));
+   const shade=Math.round(150+105*focus);
+   g.globalAlpha=Math.max(0,Math.min(1,(1.5-Math.abs(y))*2));
+   g.font=(focus>.5?'750 ':'600 ')+(23+11*focus)+'px "Segoe UI",sans-serif';
+   g.fillStyle='rgb('+shade+','+shade+','+shade+')';
+   g.fillText(sampleLines[(step+i+1)%sampleLines.length],684,392+y*57,520);
+  }
+  g.restore();
+ }
  function draw(){
   if(!slide||!screenImage.complete||!screenImage.naturalWidth)return;
   // Rasterize near the physical display size so fine lines stay smooth on phones.
@@ -108,7 +126,7 @@ function paintWeave(){
    g.setTransform(width/1360,0,0,stage.height/820,0,0);
    g.imageSmoothingQuality='high';
   }
-  const home=slide==='home',cover=slide==='cover',prefs=slide==='prefs';
+  const home=slide==='home',cover=slide==='cover',prefs=slide==='prefs',lyrics=slide==='lyrics';
   if(slide==='liked'){
    g.drawImage(screenImage,0,0);
    if(hover>=0)playButton(162+207.4*(hover%6),274+292*Math.floor(hover/6),0);
@@ -116,15 +134,21 @@ function paintWeave(){
   }
   weaveTime=elapsed*.00031;
   if(background==='plain')pen.clearRect(0,0,weave.width,weave.height);else paintWeave();
-  if(home||cover){
+  if(home||cover||lyrics){
    g.fillStyle='#030303';g.fillRect(0,0,1360,820);
    const shift=home?0:60;
    const glow=g.createRadialGradient(920,350,20,920,350,430);
    glow.addColorStop(0,'#222');glow.addColorStop(1,'#030303');
    g.fillStyle=glow;g.fillRect(0,0,1360,820);
-   g.globalAlpha=.72;g.drawImage(weave,0,0,1360,820);g.globalAlpha=1;
+   g.globalAlpha=lyrics ? .16 : .72;g.drawImage(weave,0,0,1360,820);g.globalAlpha=1;
    g.fillStyle=shade;g.fillRect(0,0,1360,820);
    crop(0,0,1360,69);
+   if(lyrics){
+    crop(150,130,466,523,18);
+    g.fillStyle='white';g.font='700 32px "Segoe UI",sans-serif';
+    g.fillText('Текст песни_',684,166);
+    drawLyrics();
+   }else{
    g.font='700 40px "Segoe UI", Arial, sans-serif';
    g.fillStyle='white';
    g.fillText('Главное меню',268-shift,323,284);
@@ -138,6 +162,7 @@ function paintWeave(){
      for(const k of [-1,0,1])playButton(927+72*k,375,k);
     }
    }
+   }
    crop(104,735,1152,100,16);
    const sec=(40+elapsed/1000)%160;
    g.fillStyle='#181818';g.fillRect(450,788,421,26);
@@ -146,7 +171,7 @@ function paintWeave(){
    g.beginPath();g.arc(499+366*sec/160,801,5,0,7);g.fill();
    g.font='bold 12px Consolas, monospace';g.fillText(Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0'),461,806);
    if(!running)playButton(680,766,0);
-   const x=home?249:189;
+   const x=home?249:lyrics?139:189;
    g.fillStyle='#000';g.fillRect(x,27,15,17);
    g.fillStyle='#fff';
    for(let i=0;i<3;i++){const h=running?8+5*Math.sin(elapsed*.009+i*2):5;g.fillRect(x+i*5,41-h,2,h)}
@@ -220,7 +245,7 @@ function paintWeave(){
    background=x<736?'weave':x<806?'terrain':x<878?'stars':'plain';
    draw();return;
   }
-  if(slide==='cover'&&Math.hypot(x-927,y-375)<34 || (slide==='home'||slide==='cover')&&Math.hypot(x-680,y-766)<24)control.click();
+  if(slide==='cover'&&Math.hypot(x-927,y-375)<34 || (slide==='home'||slide==='cover'||slide==='lyrics')&&Math.hypot(x-680,y-766)<24)control.click();
  };
  stage.onpointerdown=e=>{
   const [x,y]=point(e);

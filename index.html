@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
-  <title>onewayticket — темы, плеер и статистика для SoundCloud</title>
-  <meta name="description" content="Скачай onewayticket для SoundCloud. Посмотри пять анимированных фигур, темы, плеер и статистику прослушиваний. Инструкции для Chrome, Brave и Edge на компьютере.">
+  <title>onewayticket — темы, тексты песен и плеер для SoundCloud</title>
+  <meta name="description" content="Скачай onewayticket для SoundCloud. Меняй темы, читай тексты песен и смотри статистику прослушиваний. Инструкции для Chrome, Brave и Edge на компьютере.">
   <link rel="icon" href="icon.png">
   <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="privacy.css">
   <script defer src="figures.js"></script>
-  <script defer src="site.js"></script>
-  <script defer src="demo.js"></script>
+  <script defer src="site.js?v=4.10.2"></script>
+  <script defer src="demo.js?v=4.10.2"></script>
 </head>
 <body id="top">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,11 +39,11 @@
     <svg id="weave" preserveAspectRatio="none" viewBox="0 0 1440 700" aria-hidden="true"></svg>
     <div class="wrap stage">
       <div class="intro">
-        <div class="edition"><img src="icons/soundcloud.svg" width="38" height="38" alt="">Расширение для браузера <span>v4.9.8</span></div>
+        <div class="edition"><img src="icons/soundcloud.svg" width="38" height="38" alt="">Расширение для браузера <span>v4.10.2</span></div>
         <h1 id="headline">SoundCloud<br>в твоём стиле<span class="cursor" aria-hidden="true"></span></h1>
-        <p>Меняй темы и живые фоны, управляй музыкой с обложки и смотри, что слушаешь чаще всего.</p>
+        <p>Меняй темы и живые фоны, читай тексты песен и управляй музыкой с обложки.</p>
         <div class="actions">
-          <a class="download" href="onewayticket-4.9.8.zip" download><svg aria-hidden="true"><use href="#down"/></svg>Скачать расширение</a>
+          <a class="download" href="onewayticket-4.10.2.zip" download><svg aria-hidden="true"><use href="#down"/></svg>Скачать расширение</a>
           <a class="how" href="#install">Как установить <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <ul class="support" aria-label="Поддерживаемые браузеры на компьютере">
@@ -74,6 +74,7 @@
       <div class="tabs" role="group" aria-label="Экраны расширения">
         <button data-id="home" aria-pressed="true">Главное меню</button>
         <button data-id="cover">Обложка</button>
+        <button data-id="lyrics">Текст песни</button>
         <button data-id="prefs">Темы</button>
         <button data-id="liked">Мои любимые</button>
         <button data-id="stats">Статистика</button>
@@ -87,7 +88,7 @@
   <section class="wrap section split" id="updates" aria-labelledby="updates-title">
     <div>
       <h2 id="updates-title">Что нового</h2>
-      <p class="release-meta"><strong>Версия 4.9.8</strong> · Размер 37&nbsp;КБ</p>
+      <p class="release-meta"><strong>Версия 4.10.2</strong> · Размер 46&nbsp;КБ</p>
       <a class="star-link" href="https://github.com/homychokk/onewayticket" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>
         Поставить звезду на GitHub
@@ -95,13 +96,11 @@
       </a>
     </div>
     <ul class="changes">
-      <li>Исправили ползунок громкости. Всплывающее меню SoundCloud больше не появляется.</li>
-      <li>Плеер теперь выглядит одинаково во всех разделах.</li>
-      <li>В избранном следующий трек теперь выбирается из списка лайков.</li>
-      <li>Музыка больше не останавливается во время поиска.</li>
-      <li>Поиск из избранного открывается в новой вкладке. Очередь и позиция воспроизведения сохраняются.</li>
-      <li>Улучшили расположение кнопок и отображение обложек.</li>
-      <li>Исправили мелкие визуальные ошибки.</li>
+      <li>На обложке появилась кнопка текста песни. Нажми её ещё раз, чтобы вернуться к обычному виду.</li>
+      <li>На экране видны три строки. Текущая плавно поднимается в центр и выделяется по времени трека. При перемотке текст сразу переходит к нужному месту.</li>
+      <li>В меню «⋯» под обложкой можно выбрать другую версию текста или сдвинуть строки на 0,2 секунды за нажатие.</li>
+      <li>Если для трека нет подходящих отметок времени в LRCLIB, можно читать текст Genius с ручной прокруткой.</li>
+      <li>В нижнем плеере выровняли сердечко и кнопку очереди. Между ними стало больше места.</li>
     </ul>
   </section>
   <section class="wrap section split" id="install">
@@ -115,7 +114,7 @@
       </div>
     </div>
     <ol>
-      <li><h3>Распакуй расширение</h3><p><a download href="onewayticket-4.9.8.zip">Скачай ZIP с версией 4.9.8</a> и распакуй в отдельную папку. Оставь её на компьютере после установки.</p></li>
+      <li><h3>Распакуй расширение</h3><p><a download href="onewayticket-4.10.2.zip">Скачай ZIP с версией 4.10.2</a> и распакуй в отдельную папку. Оставь её на компьютере после установки.</p></li>
       <li><h3>Открой страницу расширений</h3><p>Скопируй адрес, вставь в адресную строку и нажми Enter.</p>
         <div class="copy"><button id="address" title="Скопировать адрес"><span>chrome://extensions/</span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H3V3h12v2"/></svg></button><small id="status" role="status"></small></div>
       </li>
@@ -127,7 +126,7 @@
     <h2>Вопросы</h2>
     <div>
       <details><summary>Как обновиться и сохранить настройки?</summary><p>Распакуй новый ZIP в ту же папку с заменой файлов. На странице расширений нажми кнопку перезагрузки у onewayticket и обнови вкладки SoundCloud. Сохрани установленное расширение, чтобы не потерять локальные данные.</p></details>
-      <details><summary>Какие разрешения нужны?</summary><p>Расширение работает на soundcloud.com и использует хранилище браузера для настроек и статистики. Оно не запрашивает доступ к звуку вкладки.</p></details>
+      <details><summary>Какие разрешения нужны?</summary><p>Расширение работает на soundcloud.com и использует хранилище браузера для настроек и статистики. Для режима «Текст» нужен доступ к lrclib.net и genius.com. Когда этот режим открыт, оба сервиса получают название трека и имя исполнителя или твой запрос. Доступ к звуку вкладки не нужен.</p></details>
       <details><summary>Как вернуть обычный SoundCloud?</summary><p>Нажми значок питания в верхнем меню. Чтобы полностью отключить onewayticket, используй переключатель на странице расширений браузера.</p></details>
     </div>
   </section>
